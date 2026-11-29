@@ -1,457 +1,258 @@
 <template>
-  <aside class="docs-sidebar" :class="{ 'is-open': isOpen }">
+  <aside
+    class="docs-sidebar"
+    :class="{ 'is-open': isOpen }"
+    :style="{ '--path-accent': activePath?.themeColor || '#00f0ff' }"
+  >
     <div class="sidebar-inner">
-      <!-- Sidebar Header -->
-      <div class="sidebar-header">
-        <div class="header-branding">
-          <div class="header-icon-box">
-            <i class="fa-solid fa-book-bookmark"></i>
-          </div>
-          <div class="header-text-block">
-            <div class="header-title-row">
-              <h2 class="sidebar-title">Pusat Materi</h2>
-              <span v-if="isProUser" class="tier-badge-pill pro" title="Akses PRO Aktif">
-                <i class="fa-solid fa-crown"></i> PRO
-              </span>
-              <router-link v-else-if="isLoggedIn" to="/pricing" class="tier-badge-pill upgrade">
-                Upgrade <i class="fa-solid fa-arrow-up-right-from-square"></i>
-              </router-link>
-              <a v-else :href="authHref" class="tier-badge-pill login" @click.prevent="handleAuthClick">
-                Masuk <i class="fa-solid fa-arrow-right"></i>
-              </a>
-            </div>
-            <p class="sidebar-subtitle">Dokumentasi & Modul Teori</p>
-          </div>
-        </div>
-        <button class="close-sidebar-btn" @click="$emit('close')" aria-label="Tutup Sidebar">
-          <i class="fa-solid fa-xmark"></i>
+      <!-- Top Back to Catalog + Mobile Close -->
+      <div class="sidebar-top-bar">
+        <button type="button" class="back-catalog-btn" @click="$emit('back-to-catalog')">
+          <i class="fa-solid fa-grid-2"></i>
+          <span>Semua Learning Path</span>
         </button>
-      </div>
-
-      <!-- Segmented Tier Filter (Semua, Gratis, PRO) -->
-      <div class="tier-filter-wrapper">
-        <div class="tier-segmented-control" role="tablist">
-          <button 
-            type="button"
-            class="segment-tab"
-            :class="{ active: selectedTier === 'all' }"
-            @click="onSelectTier('all')"
-          >
-            <span>Semua</span>
-            <span class="count-pill">{{ counts.all || totalLessonsCount }}</span>
-          </button>
-          <button 
-            type="button"
-            class="segment-tab tab-free"
-            :class="{ active: selectedTier === 'free' }"
-            @click="onSelectTier('free')"
-          >
-            <span>Gratis</span>
-            <span class="count-pill">{{ counts.free || freeLessonsCount }}</span>
-          </button>
-          <button 
-            type="button"
-            class="segment-tab tab-pro"
-            :class="{ active: selectedTier === 'pro' }"
-            @click="onSelectTier('pro')"
-          >
-            <i class="fa-solid fa-crown pro-crown-icon"></i>
-            <span>PRO</span>
-            <span class="count-pill">{{ counts.pro || proLessonsCount }}</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Search Input -->
-      <div class="sidebar-search-box">
-        <i class="fa-solid fa-magnifying-glass search-icon"></i>
-        <input 
-          type="text" 
-          :value="searchQuery" 
-          @input="$emit('update:searchQuery', $event.target.value)"
-          placeholder="Cari materi atau topik..." 
-        />
-        <button 
-          v-if="searchQuery" 
-          class="clear-search-btn" 
-          @click="$emit('update:searchQuery', '')"
+        <button
           type="button"
-          aria-label="Hapus pencarian"
+          class="close-sidebar-btn"
+          @click="$emit('close')"
+          aria-label="Tutup Sidebar"
         >
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
-      
-      <!-- Nav Navigation -->
-      <nav class="sidebar-nav">
-        <!-- Loading State -->
-        <TerminalLoader v-if="isLoading" size="sm" label="materi" />
 
-        <!-- Empty State -->
-        <div v-else-if="isEmpty" class="empty-filter-state">
-          <i class="fa-solid fa-filter-circle-xmark empty-icon"></i>
-          <p>Tidak ada materi yang cocok.</p>
-          <button class="reset-filter-btn" @click="resetFilters" type="button">
-            <i class="fa-solid fa-rotate-left"></i> Reset Filter
+      <!-- Active Path Card + Switcher -->
+      <div class="active-path-card" v-if="activePath">
+        <div class="path-card-head">
+          <div class="path-emblem">
+            <i :class="activePath.icon || 'fa-solid fa-book'"></i>
+          </div>
+          <div class="path-meta">
+            <div class="path-title-row">
+              <h2 class="path-name">{{ activePath.title }}</h2>
+            </div>
+            <div class="path-sub-row">
+              <span v-if="activePath.isFullyFree" class="mini-pill free">GRATIS</span>
+              <span v-else class="mini-pill pro">PRO</span>
+              <span class="path-counts">{{ activePath.totalChapters }} Bab · {{ activePath.totalLessons }} Materi</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Path Switcher Dropdown -->
+        <div class="path-switcher-wrap" v-if="allPaths.length > 1">
+          <button
+            type="button"
+            class="path-switcher-btn"
+            @click="showSwitcher = !showSwitcher"
+            :aria-expanded="showSwitcher"
+          >
+            <span>Ganti Learning Path</span>
+            <i class="fa-solid fa-chevron-down" :class="{ rotated: showSwitcher }"></i>
           </button>
-        </div>
-        
-        <div v-else class="materials-sections-wrapper">
-          <!-- 1. SECTION: MATERI GRATIS (FREE) -->
-          <div 
-            v-if="(selectedTier === 'all' || selectedTier === 'free') && freePaths.length > 0" 
-            class="section-tier-group"
-          >
-            <div class="category-divider">
-              <div class="category-divider-left">
-                <span class="category-dot dot-free"></span>
-                <span class="category-heading">Materi Gratis</span>
-              </div>
-              <span class="category-meta">{{ freeLessonsCount }} materi</span>
-            </div>
 
-            <!-- Free Paths List -->
-            <div class="paths-sub-list">
-              <div class="path-group" v-for="path in freePaths" :key="'free-' + path.id">
-                <div class="path-header-row" @click="togglePath('free-' + path.id)" :title="path.title">
-                  <div class="path-title-content">
-                    <i :class="path.icon || 'fa-solid fa-code'" class="path-icon free-accent"></i>
-                    <span class="title-text">{{ path.title }}</span>
-                  </div>
-                  <i class="fa-solid fa-chevron-down toggle-icon" :class="{ 'rotated': openPaths.includes('free-' + path.id) }"></i>
-                </div>
-                
-                <transition name="slide-fade">
-                  <div class="path-content" v-show="openPaths.includes('free-' + path.id)">
-                    <div class="chapter-group" v-for="chapter in path.chapters" :key="chapter.id">
-                      <h5 class="chapter-title" @click="toggleChapter(chapter.id)">
-                        <span>{{ chapter.title }}</span>
-                        <i class="fa-solid fa-chevron-down toggle-icon" :class="{ 'rotated': openChapters.includes(chapter.id) }"></i>
-                      </h5>
-                      <transition name="slide-fade">
-                        <ul class="lesson-list" v-show="openChapters.includes(chapter.id)">
-                          <li v-for="lesson in chapter.lessons" :key="lesson.id">
-                            <a 
-                              href="#" 
-                              @click.prevent="$emit('select-lesson', path.id, chapter.id, lesson.id, lesson)"
-                              class="lesson-link"
-                              :class="{ 
-                                'active': activeLessonId === lesson.id && activeChapterId === chapter.id && activePathId === path.id
-                              }"
-                              :title="lesson.title"
-                            >
-                              <div class="lesson-item-left">
-                                <i class="fa-regular fa-file-lines status-icon free-icon"></i>
-                                <span class="lesson-link-title">{{ lesson.title }}</span>
-                              </div>
-                            </a>
-                          </li>
-                        </ul>
-                      </transition>
-                    </div>
-                  </div>
-                </transition>
-              </div>
-            </div>
-          </div>
-
-          <!-- 2. SECTION: MATERI PRO -->
-          <div 
-            v-if="(selectedTier === 'all' || selectedTier === 'pro') && proPaths.length > 0" 
-            class="section-tier-group"
-          >
-            <div class="category-divider">
-              <div class="category-divider-left">
-                <i class="fa-solid fa-crown category-crown-icon"></i>
-                <span class="category-heading pro-heading">Materi PRO</span>
-              </div>
-              <span class="category-meta pro-meta">{{ proLessonsCount }} materi</span>
-            </div>
-
-            <!-- Pro Paths List -->
-            <div class="paths-sub-list">
-              <div class="path-group" v-for="path in proPaths" :key="'pro-' + path.id">
-                <div class="path-header-row" @click="togglePath('pro-' + path.id)" :title="path.title">
-                  <div class="path-title-content">
-                    <i :class="path.icon || 'fa-solid fa-layer-group'" class="path-icon pro-accent"></i>
-                    <span class="title-text">{{ path.title }}</span>
-                  </div>
-                  <div class="path-meta-right">
-                    <i v-if="!isProUser" class="fa-solid fa-lock pro-lock-icon" title="Perlu Akses PRO"></i>
-                    <i class="fa-solid fa-chevron-down toggle-icon" :class="{ 'rotated': openPaths.includes('pro-' + path.id) }"></i>
-                  </div>
-                </div>
-                
-                <transition name="slide-fade">
-                  <div class="path-content" v-show="openPaths.includes('pro-' + path.id)">
-                    <div class="chapter-group" v-for="chapter in path.chapters" :key="chapter.id">
-                      <h5 class="chapter-title" @click="toggleChapter(chapter.id)">
-                        <span>{{ chapter.title }}</span>
-                        <i class="fa-solid fa-chevron-down toggle-icon" :class="{ 'rotated': openChapters.includes(chapter.id) }"></i>
-                      </h5>
-                      <transition name="slide-fade">
-                        <ul class="lesson-list" v-show="openChapters.includes(chapter.id)">
-                          <li v-for="lesson in chapter.lessons" :key="lesson.id">
-                            <a 
-                              href="#" 
-                              @click.prevent="$emit('select-lesson', path.id, chapter.id, lesson.id, lesson)"
-                              class="lesson-link"
-                              :class="{ 
-                                'active': activeLessonId === lesson.id && activeChapterId === chapter.id && activePathId === path.id,
-                                'is-locked': !isProUser
-                              }"
-                              :title="lesson.title"
-                            >
-                              <div class="lesson-item-left">
-                                <i v-if="!isProUser" class="fa-solid fa-lock status-icon lock-icon"></i>
-                                <i v-else class="fa-regular fa-file-lines status-icon pro-icon"></i>
-                                <span class="lesson-link-title">{{ lesson.title }}</span>
-                              </div>
-                            </a>
-                          </li>
-                        </ul>
-                      </transition>
-                    </div>
-                  </div>
-                </transition>
-              </div>
-            </div>
+          <div v-if="showSwitcher" class="path-switcher-menu">
+            <button
+              v-for="p in allPaths"
+              :key="'sw-' + p.slug"
+              type="button"
+              class="switcher-option"
+              :class="{ active: p.slug === activePath.slug }"
+              @click="handleSwitchPath(p)"
+            >
+              <i :class="p.icon" :style="{ color: p.themeColor }"></i>
+              <span class="sw-title">{{ p.title }}</span>
+              <span v-if="p.isFullyFree" class="sw-tag free">Gratis</span>
+              <span v-else class="sw-tag pro">PRO</span>
+            </button>
           </div>
         </div>
+      </div>
+
+      <!-- Local Search Inside Active Path -->
+      <div class="sidebar-search-box">
+        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+        <input
+          type="text"
+          v-model="localQuery"
+          placeholder="Filter bab atau materi..."
+          aria-label="Filter bab atau materi"
+        />
+        <button
+          v-if="localQuery"
+          type="button"
+          class="clear-search-btn"
+          @click="localQuery = ''"
+          aria-label="Hapus filter"
+        >
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Laravel Docs Style Chapter & Lesson Tree -->
+      <nav class="sidebar-nav" aria-label="Navigasi Bab dan Materi">
+        <div v-if="filteredChapters.length === 0" class="empty-filter-state">
+          <i class="fa-solid fa-filter-circle-xmark"></i>
+          <p>Tidak ada bab yang cocok dengan "{{ localQuery }}"</p>
+          <button type="button" class="reset-local-btn" @click="localQuery = ''">Reset Filter</button>
+        </div>
+
+        <ul v-else class="chapters-list">
+          <li
+            v-for="(chapter, chIdx) in filteredChapters"
+            :key="chapter.id"
+            class="chapter-group"
+            :class="{ 'is-expanded': isChapterExpanded(chapter.id) }"
+          >
+            <button
+              type="button"
+              class="chapter-header-btn"
+              :class="{ 'has-active': String(chapter.id) === String(activeChapterId) }"
+              @click="toggleChapter(chapter.id)"
+            >
+              <span class="chapter-index">BAB {{ chIdx + 1 }}</span>
+              <span class="chapter-title-text">{{ chapter.title }}</span>
+              <i
+                class="fa-solid fa-chevron-right chapter-chevron"
+                :class="{ rotated: isChapterExpanded(chapter.id) }"
+              ></i>
+            </button>
+
+            <ul v-show="isChapterExpanded(chapter.id)" class="lessons-list">
+              <li
+                v-for="lesson in chapter.lessons"
+                :key="lesson.id"
+                class="lesson-item"
+              >
+                <button
+                  type="button"
+                  class="lesson-btn"
+                  :class="{
+                    'is-active': String(lesson.id) === String(activeLessonId),
+                    'is-locked': isLessonLocked(lesson)
+                  }"
+                  @click="$emit('select-lesson', activePath.id, chapter.id, lesson.id, lesson)"
+                >
+                  <span class="lesson-title-text">{{ lesson.title }}</span>
+                  <i
+                    v-if="isLessonLocked(lesson)"
+                    class="fa-solid fa-lock lock-icon"
+                    title="Materi PRO"
+                  ></i>
+                </button>
+              </li>
+            </ul>
+          </li>
+        </ul>
       </nav>
     </div>
   </aside>
+
+  <!-- Mobile Backdrop -->
+  <div v-if="isOpen" class="sidebar-backdrop" @click="$emit('close')"></div>
 </template>
 
 <script setup>
 import { ref, computed, watch } from 'vue'
-import { redirectToSso, getAuthHref } from '../../composables/useUserAccount'
-
-const authHref = getAuthHref('/materials', 'masuk')
-
-const handleAuthClick = () => {
-  redirectToSso('/materials', 'masuk')
-}
 
 const props = defineProps({
-  paths: {
-    type: Array,
-    required: true,
-    default: () => []
+  activePath: {
+    type: Object,
+    default: null
   },
-  isLoading: {
-    type: Boolean,
-    default: false
+  allPaths: {
+    type: Array,
+    default: () => []
   },
   isOpen: {
     type: Boolean,
     default: false
   },
-  activePathId: {
-    type: [Number, String],
-    default: null
-  },
   activeChapterId: {
-    type: [Number, String],
+    type: [String, Number],
     default: null
   },
   activeLessonId: {
-    type: [Number, String],
+    type: [String, Number],
     default: null
-  },
-  selectedTier: {
-    type: String,
-    default: 'all'
-  },
-  searchQuery: {
-    type: String,
-    default: ''
-  },
-  counts: {
-    type: Object,
-    default: () => ({ all: 0, free: 0, pro: 0 })
   },
   isProUser: {
     type: Boolean,
     default: false
+  }
+})
+
+const emit = defineEmits(['close', 'select-lesson', 'switch-path', 'back-to-catalog'])
+
+const localQuery = ref('')
+const showSwitcher = ref(false)
+const expandedChapters = ref(new Set())
+
+// Expand all chapters initially for small paths (<= 5 chapters), or expand active chapter
+watch(
+  () => [props.activePath?.id, props.activeChapterId],
+  ([pathId, chId]) => {
+    showSwitcher.value = false
+    localQuery.value = ''
+    if (!props.activePath) return
+
+    const next = new Set()
+    const chapters = props.activePath.chapters || []
+    if (chapters.length <= 6) {
+      chapters.forEach((c) => next.add(String(c.id)))
+    } else {
+      if (chId) next.add(String(chId))
+      else if (chapters[0]) next.add(String(chapters[0].id))
+    }
+    expandedChapters.value = next
   },
-  isLoggedIn: {
-    type: Boolean,
-    default: false
-  }
-})
+  { immediate: true }
+)
 
-const emit = defineEmits([
-  'close',
-  'select-lesson',
-  'update:selectedTier',
-  'update:searchQuery',
-  'reset-filter'
-])
+const filteredChapters = computed(() => {
+  const chapters = props.activePath?.chapters || []
+  const q = localQuery.value.trim().toLowerCase()
+  if (!q) return chapters
 
-const openPaths = ref([])
-const openChapters = ref([])
+  return chapters
+    .map((ch) => {
+      const chMatches = ch.title.toLowerCase().includes(q)
+      const matchingLessons = chMatches
+        ? ch.lessons
+        : (ch.lessons || []).filter((l) => l.title.toLowerCase().includes(q))
 
-const isLessonPro = (path, lesson) => {
-  return Boolean(lesson.is_premium || path.is_premium)
-}
-
-// Client-side fallback count calculation if meta.counts is not yet loaded
-const totalLessonsCount = computed(() => {
-  let count = 0
-  props.paths.forEach(p => {
-    p.chapters?.forEach(c => {
-      count += c.lessons?.length || 0
-    })
-  })
-  return count
-})
-
-const freeLessonsCount = computed(() => {
-  if (props.counts && props.counts.free !== undefined) return props.counts.free
-  let count = 0
-  props.paths.forEach(p => {
-    p.chapters?.forEach(c => {
-      c.lessons?.forEach(l => {
-        if (!isLessonPro(p, l)) count++
-      })
-    })
-  })
-  return count
-})
-
-const proLessonsCount = computed(() => {
-  if (props.counts && props.counts.pro !== undefined) return props.counts.pro
-  let count = 0
-  props.paths.forEach(p => {
-    p.chapters?.forEach(c => {
-      c.lessons?.forEach(l => {
-        if (isLessonPro(p, l)) count++
-      })
-    })
-  })
-  return count
-})
-
-// Filtered paths based on search
-const searchFilteredPaths = computed(() => {
-  if (!props.paths || props.paths.length === 0) return []
-  const query = props.searchQuery.trim().toLowerCase()
-  if (!query) return props.paths
-
-  return props.paths.map(path => {
-    const matchingChapters = (path.chapters || []).map(chapter => {
-      const matchingLessons = (chapter.lessons || []).filter(lesson => {
-        const matchLesson = (lesson.title || '').toLowerCase().includes(query)
-        const matchChapter = (chapter.title || '').toLowerCase().includes(query)
-        const matchPath = (path.title || '').toLowerCase().includes(query)
-        return matchLesson || matchChapter || matchPath
-      })
-      return { ...chapter, lessons: matchingLessons }
-    }).filter(c => c.lessons.length > 0)
-
-    return { ...path, chapters: matchingChapters }
-  }).filter(p => p.chapters.length > 0)
-})
-
-// 100% Free paths & chapters & lessons
-const freePaths = computed(() => {
-  return searchFilteredPaths.value.map(path => {
-    const freeChapters = (path.chapters || []).map(chapter => {
+      if (matchingLessons.length === 0) return null
       return {
-        ...chapter,
-        lessons: (chapter.lessons || []).filter(l => !isLessonPro(path, l))
+        ...ch,
+        lessons: matchingLessons
       }
-    }).filter(c => c.lessons.length > 0)
-
-    return {
-      ...path,
-      chapters: freeChapters
-    }
-  }).filter(p => p.chapters.length > 0)
+    })
+    .filter(Boolean)
 })
 
-// 100% PRO paths & chapters & lessons
-const proPaths = computed(() => {
-  return searchFilteredPaths.value.map(path => {
-    const proChapters = (path.chapters || []).map(chapter => {
-      return {
-        ...chapter,
-        lessons: (chapter.lessons || []).filter(l => isLessonPro(path, l))
-      }
-    }).filter(c => c.lessons.length > 0)
-
-    return {
-      ...path,
-      chapters: proChapters
-    }
-  }).filter(p => p.chapters.length > 0)
-})
-
-const isEmpty = computed(() => {
-  if (props.selectedTier === 'free') return freePaths.value.length === 0
-  if (props.selectedTier === 'pro') return proPaths.value.length === 0
-  return freePaths.value.length === 0 && proPaths.value.length === 0
-})
-
-// Auto open first path in active list
-watch([freePaths, proPaths], () => {
-  if (openPaths.value.length === 0) {
-    if (freePaths.value.length > 0) {
-      openPaths.value.push('free-' + freePaths.value[0].id)
-      if (freePaths.value[0].chapters?.length > 0) {
-        openChapters.value.push(freePaths.value[0].chapters[0].id)
-      }
-    } else if (proPaths.value.length > 0) {
-      openPaths.value.push('pro-' + proPaths.value[0].id)
-      if (proPaths.value[0].chapters?.length > 0) {
-        openChapters.value.push(proPaths.value[0].chapters[0].id)
-      }
-    }
-  }
-}, { immediate: true })
-
-// Ensure active chapter is open
-watch(() => props.activeChapterId, (newChapterId) => {
-  if (newChapterId && !openChapters.value.includes(newChapterId)) {
-    openChapters.value.push(newChapterId)
-  }
-}, { immediate: true })
-
-// Ensure active path is open in either free or pro section
-watch(() => props.activePathId, (newPathId) => {
-  if (newPathId) {
-    const freeKey = 'free-' + newPathId
-    const proKey = 'pro-' + newPathId
-    if (!openPaths.value.includes(freeKey)) openPaths.value.push(freeKey)
-    if (!openPaths.value.includes(proKey)) openPaths.value.push(proKey)
-  }
-}, { immediate: true })
-
-const togglePath = (pathKey) => {
-  const index = openPaths.value.indexOf(pathKey)
-  if (index === -1) {
-    openPaths.value.push(pathKey)
-  } else {
-    openPaths.value.splice(index, 1)
-  }
+const isChapterExpanded = (chapterId) => {
+  if (localQuery.value.trim()) return true
+  return expandedChapters.value.has(String(chapterId))
 }
 
 const toggleChapter = (chapterId) => {
-  const index = openChapters.value.indexOf(chapterId)
-  if (index === -1) {
-    openChapters.value.push(chapterId)
-  } else {
-    openChapters.value.splice(index, 1)
-  }
+  const key = String(chapterId)
+  const next = new Set(expandedChapters.value)
+  if (next.has(key)) next.delete(key)
+  else next.add(key)
+  expandedChapters.value = next
 }
 
-const onSelectTier = (tier) => {
-  emit('update:selectedTier', tier)
+const isLessonLocked = (lesson) => {
+  if (!lesson?.is_premium) return false
+  if (props.isProUser) return false
+  if (lesson.can_access) return false
+  return true
 }
 
-const resetFilters = () => {
-  emit('reset-filter')
+const handleSwitchPath = (path) => {
+  showSwitcher.value = false
+  emit('switch-path', path)
 }
 </script>
 
