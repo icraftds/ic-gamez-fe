@@ -44,7 +44,6 @@
 
 <script setup>
 import { computed, watch } from 'vue';
-import confetti from 'canvas-confetti';
 import CyberTrophy from '../ui/CyberTrophy.vue';
 
 const props = defineProps({
@@ -95,7 +94,8 @@ const closePopup = () => {
   emit('closed');
 };
 
-const fireConfetti = () => {
+const fireConfetti = async () => {
+  const { default: confetti } = await import('canvas-confetti');
   const duration = 3000;
   const end = Date.now() + duration;
 
