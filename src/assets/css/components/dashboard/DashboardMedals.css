@@ -368,10 +368,6 @@
   object-fit: contain;
 }
 
-.badge-card.is-earned .badge-hexagon {
-  /* No additional border needed since SVG handles its own glow */
-}
-
 .badge-mini-progress {
   position: absolute;
   bottom: -5px;
