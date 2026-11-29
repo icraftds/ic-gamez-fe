@@ -8,7 +8,7 @@
       <!-- Top Back to Catalog + Mobile Close -->
       <div class="sidebar-top-bar">
         <button type="button" class="back-catalog-btn" @click="$emit('back-to-catalog')">
-          <i class="fa-solid fa-grid-2"></i>
+          <i class="fa-solid fa-arrow-left"></i>
           <span>Semua Learning Path</span>
         </button>
         <button
@@ -75,8 +75,8 @@
         <input
           type="text"
           v-model="localQuery"
-          placeholder="Filter bab atau materi..."
-          aria-label="Filter bab atau materi"
+          placeholder="Cari nama bab..."
+          aria-label="Cari nama bab"
         />
         <button
           v-if="localQuery"
@@ -89,8 +89,10 @@
         </button>
       </div>
 
-      <!-- Laravel Docs Style Chapter & Lesson Tree -->
-      <nav class="sidebar-nav" aria-label="Navigasi Bab dan Materi">
+      <!-- Chapters-Only Navigation List -->
+      <nav class="sidebar-nav" aria-label="Daftar Bab">
+        <div class="nav-section-label">Daftar Bab</div>
+
         <div v-if="filteredChapters.length === 0" class="empty-filter-state">
           <i class="fa-solid fa-filter-circle-xmark"></i>
           <p>Tidak ada bab yang cocok dengan "{{ localQuery }}"</p>
@@ -99,49 +101,32 @@
 
         <ul v-else class="chapters-list">
           <li
-            v-for="(chapter, chIdx) in filteredChapters"
+            v-for="chapter in filteredChapters"
             :key="chapter.id"
-            class="chapter-group"
-            :class="{ 'is-expanded': isChapterExpanded(chapter.id) }"
+            class="chapter-item"
           >
             <button
               type="button"
-              class="chapter-header-btn"
-              :class="{ 'has-active': String(chapter.id) === String(activeChapterId) }"
-              @click="toggleChapter(chapter.id)"
+              class="chapter-nav-btn"
+              :class="{
+                'is-active': String(chapter.id) === String(activeChapterId),
+                'is-locked': isChapterLocked(chapter)
+              }"
+              @click="selectChapter(chapter)"
             >
-              <span class="chapter-index">BAB {{ chIdx + 1 }}</span>
-              <span class="chapter-title-text">{{ chapter.title }}</span>
-              <i
-                class="fa-solid fa-chevron-right chapter-chevron"
-                :class="{ rotated: isChapterExpanded(chapter.id) }"
-              ></i>
-            </button>
-
-            <ul v-show="isChapterExpanded(chapter.id)" class="lessons-list">
-              <li
-                v-for="lesson in chapter.lessons"
-                :key="lesson.id"
-                class="lesson-item"
-              >
-                <button
-                  type="button"
-                  class="lesson-btn"
-                  :class="{
-                    'is-active': String(lesson.id) === String(activeLessonId),
-                    'is-locked': isLessonLocked(lesson)
-                  }"
-                  @click="$emit('select-lesson', activePath.id, chapter.id, lesson.id, lesson)"
-                >
-                  <span class="lesson-title-text">{{ lesson.title }}</span>
+              <div class="chapter-btn-top">
+                <span class="chapter-index">BAB {{ chapter.displayIndex }}</span>
+                <span class="chapter-meta-right">
                   <i
-                    v-if="isLessonLocked(lesson)"
+                    v-if="isChapterLocked(chapter)"
                     class="fa-solid fa-lock lock-icon"
-                    title="Materi PRO"
+                    title="Bab PRO"
                   ></i>
-                </button>
-              </li>
-            </ul>
+                  <span class="chapter-lesson-count">{{ chapter.lessonCount }} materi</span>
+                </span>
+              </div>
+              <span class="chapter-title-text">{{ chapter.title }}</span>
+            </button>
           </li>
         </ul>
       </nav>
@@ -186,68 +171,45 @@ const emit = defineEmits(['close', 'select-lesson', 'switch-path', 'back-to-cata
 
 const localQuery = ref('')
 const showSwitcher = ref(false)
-const expandedChapters = ref(new Set())
 
-// Expand all chapters initially for small paths (<= 5 chapters), or expand active chapter
 watch(
-  () => [props.activePath?.id, props.activeChapterId],
-  ([pathId, chId]) => {
+  () => props.activePath?.id,
+  () => {
     showSwitcher.value = false
     localQuery.value = ''
-    if (!props.activePath) return
-
-    const next = new Set()
-    const chapters = props.activePath.chapters || []
-    if (chapters.length <= 6) {
-      chapters.forEach((c) => next.add(String(c.id)))
-    } else {
-      if (chId) next.add(String(chId))
-      else if (chapters[0]) next.add(String(chapters[0].id))
-    }
-    expandedChapters.value = next
-  },
-  { immediate: true }
+  }
 )
 
-const filteredChapters = computed(() => {
-  const chapters = props.activePath?.chapters || []
-  const q = localQuery.value.trim().toLowerCase()
-  if (!q) return chapters
-
-  return chapters
-    .map((ch) => {
-      const chMatches = ch.title.toLowerCase().includes(q)
-      const matchingLessons = chMatches
-        ? ch.lessons
-        : (ch.lessons || []).filter((l) => l.title.toLowerCase().includes(q))
-
-      if (matchingLessons.length === 0) return null
-      return {
-        ...ch,
-        lessons: matchingLessons
-      }
-    })
-    .filter(Boolean)
+const indexedChapters = computed(() => {
+  return (props.activePath?.chapters || []).map((ch, idx) => ({
+    ...ch,
+    displayIndex: idx + 1
+  }))
 })
 
-const isChapterExpanded = (chapterId) => {
-  if (localQuery.value.trim()) return true
-  return expandedChapters.value.has(String(chapterId))
-}
+const filteredChapters = computed(() => {
+  const q = localQuery.value.trim().toLowerCase()
+  if (!q) return indexedChapters.value
 
-const toggleChapter = (chapterId) => {
-  const key = String(chapterId)
-  const next = new Set(expandedChapters.value)
-  if (next.has(key)) next.delete(key)
-  else next.add(key)
-  expandedChapters.value = next
-}
+  return indexedChapters.value.filter((ch) => {
+    if (ch.title.toLowerCase().includes(q)) return true
+    return (ch.lessons || []).some((l) => l.title.toLowerCase().includes(q))
+  })
+})
 
-const isLessonLocked = (lesson) => {
-  if (!lesson?.is_premium) return false
+const isChapterLocked = (chapter) => {
   if (props.isProUser) return false
-  if (lesson.can_access) return false
-  return true
+  const lessons = chapter?.lessons || []
+  if (lessons.length === 0) return false
+  return lessons.every((l) => Boolean(l.is_premium) && !l.can_access)
+}
+
+const selectChapter = (chapter) => {
+  if (!props.activePath || !chapter) return
+  const firstLesson = chapter.lessons?.[0]
+  if (firstLesson) {
+    emit('select-lesson', props.activePath.id, chapter.id, firstLesson.id, firstLesson)
+  }
 }
 
 const handleSwitchPath = (path) => {

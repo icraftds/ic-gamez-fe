@@ -106,6 +106,7 @@
         :pathTitle="activePath?.title || ''"
         :pathColor="activePath?.themeColor || '#00f0ff'"
         :chapterTitle="selectedChapter?.title || ''"
+        :chapterLessons="selectedChapter?.lessons || []"
         :prevLesson="neighborLessons.prev"
         :nextLesson="neighborLessons.next"
         :isMobile="isMobile"
@@ -116,6 +117,7 @@
         @headings-updated="tocHeadings = $event"
         @active-heading-change="activeHeadingId = $event"
         @select-neighbor="handleSelectNeighbor"
+        @select-toc-lesson="handleTocSelectLesson"
       />
 
       <!-- Right Sidebar: On This Page & Isi Bab Ini -->

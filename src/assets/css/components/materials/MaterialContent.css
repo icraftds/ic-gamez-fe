@@ -99,6 +99,32 @@
   color: var(--text-sub-hex);
 }
 
+.mobile-toc-lesson-btn {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  padding: 6px 8px;
+  border-radius: 7px;
+  border: none;
+  background: transparent;
+  color: var(--text-sub-hex);
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.mobile-toc-lesson-btn.is-active {
+  background: color-mix(in srgb, var(--path-accent) 12%, transparent);
+  color: var(--path-accent);
+  font-weight: 700;
+}
+
+.mobile-toc-lesson-btn .m-num {
+  font-weight: 700;
+  opacity: 0.75;
+}
+
 /* Empty State */
 .empty-state {
   text-align: center;

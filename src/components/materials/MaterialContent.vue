@@ -6,35 +6,54 @@
     @scroll.passive="handleScroll"
   >
     <!-- Mobile Utility Bar -->
-    <div class="mobile-topbar" v-if="isMobile">
+    <div class="mobile-topbar" v-if="isMobile || isTabletOrSmaller">
       <button type="button" class="mobile-action-btn" @click="$emit('open-sidebar')">
         <i class="fa-solid fa-bars"></i>
         <span>Daftar Bab</span>
       </button>
       <button
-        v-if="extractedHeadings.length > 0"
+        v-if="extractedHeadings.length > 0 || chapterLessons.length > 0"
         type="button"
         class="mobile-action-btn"
         @click="mobileTocOpen = !mobileTocOpen"
       >
         <i class="fa-solid fa-bars-staggered"></i>
-        <span>On this page</span>
+        <span>Isi Bab & On this page</span>
       </button>
     </div>
 
-    <!-- Collapsible Mobile On This Page -->
-    <div v-if="isMobile && mobileTocOpen && extractedHeadings.length > 0" class="mobile-toc-drawer">
-      <div class="mobile-toc-title">On this page</div>
-      <a
-        v-for="h in extractedHeadings"
-        :key="'m-' + h.id"
-        :href="'#' + h.id"
-        class="mobile-toc-link"
-        :class="{ 'is-sub': h.level >= 3 }"
-        @click.prevent="jumpToHeading(h.id); mobileTocOpen = false"
-      >
-        {{ h.text }}
-      </a>
+    <!-- Collapsible Mobile On This Page & Isi Bab -->
+    <div v-if="(isMobile || isTabletOrSmaller) && mobileTocOpen" class="mobile-toc-drawer">
+      <template v-if="extractedHeadings.length > 0">
+        <div class="mobile-toc-title">On this page</div>
+        <a
+          v-for="h in extractedHeadings"
+          :key="'m-' + h.id"
+          :href="'#' + h.id"
+          class="mobile-toc-link"
+          :class="{ 'is-sub': h.level >= 3 }"
+          @click.prevent="jumpToHeading(h.id); mobileTocOpen = false"
+        >
+          {{ h.text }}
+        </a>
+      </template>
+
+      <template v-if="chapterLessons.length > 0">
+        <div class="mobile-toc-title" :style="extractedHeadings.length > 0 ? 'margin-top: 12px;' : ''">
+          Isi Bab Ini ({{ chapterTitle }})
+        </div>
+        <button
+          v-for="(item, idx) in chapterLessons"
+          :key="'ml-' + item.id"
+          type="button"
+          class="mobile-toc-lesson-btn"
+          :class="{ 'is-active': String(item.id) === String(lesson?.id) }"
+          @click="$emit('select-toc-lesson', item); mobileTocOpen = false"
+        >
+          <span class="m-num">{{ idx + 1 }}.</span>
+          <span>{{ item.title }}</span>
+        </button>
+      </template>
     </div>
 
     <!-- Empty State -->
@@ -213,6 +232,10 @@ const props = defineProps({
     type: String,
     default: ''
   },
+  chapterLessons: {
+    type: Array,
+    default: () => []
+  },
   prevLesson: {
     type: Object,
     default: null
@@ -235,12 +258,13 @@ const props = defineProps({
   }
 })
 
-const emit = defineEmits(['open-sidebar', 'back-to-catalog', 'headings-updated', 'active-heading-change', 'select-neighbor'])
+const emit = defineEmits(['open-sidebar', 'back-to-catalog', 'headings-updated', 'active-heading-change', 'select-neighbor', 'select-toc-lesson'])
 
 const router = useRouter()
 const scrollContainerRef = ref(null)
 const markdownBodyRef = ref(null)
 const mobileTocOpen = ref(false)
+const isTabletOrSmaller = computed(() => typeof window !== 'undefined' && window.innerWidth <= 1200)
 
 const isLessonPro = computed(() => Boolean(props.lesson?.is_premium))
 

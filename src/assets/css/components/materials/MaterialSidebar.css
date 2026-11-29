@@ -288,11 +288,11 @@
   cursor: pointer;
 }
 
-/* Laravel Docs Navigation List */
+/* Chapters-Only Navigation List */
 .sidebar-nav {
   flex: 1;
   overflow-y: auto;
-  padding: 4px 14px 36px;
+  padding: 2px 14px 36px;
 }
 
 .sidebar-nav::-webkit-scrollbar {
@@ -304,36 +304,78 @@
   border-radius: 999px;
 }
 
+.nav-section-label {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--text-sub-hex);
+  padding: 4px 4px 10px;
+}
+
 .chapters-list {
   list-style: none;
   margin: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 
-.chapter-header-btn {
+.chapter-nav-btn {
+  position: relative;
   width: 100%;
   display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 8px;
-  border: none;
-  border-radius: 8px;
+  flex-direction: column;
+  gap: 5px;
+  padding: 11px 12px;
+  border-radius: 11px;
+  border: 1px solid transparent;
   background: transparent;
-  color: var(--text-light);
+  color: var(--text-sub-hex);
   text-align: left;
   cursor: pointer;
-  transition: background 0.15s ease;
+  transition: all 0.16s ease;
 }
 
-.chapter-header-btn:hover {
+.chapter-nav-btn:hover {
   background: rgba(255, 255, 255, 0.04);
+  color: var(--text-light);
+  border-color: rgba(255, 255, 255, 0.07);
 }
 
-:global(body.light-mode) .chapter-header-btn:hover {
-  background: rgba(15, 23, 42, 0.04);
+:global(body.light-mode) .chapter-nav-btn:hover {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.08);
+}
+
+.chapter-nav-btn.is-active {
+  background: color-mix(in srgb, var(--path-accent) 11%, transparent);
+  border-color: color-mix(in srgb, var(--path-accent) 34%, transparent);
+  color: var(--text-light);
+}
+
+.chapter-nav-btn.is-active::before {
+  content: '';
+  position: absolute;
+  left: -1px;
+  top: 10px;
+  bottom: 10px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--path-accent);
+  box-shadow: 0 0 10px var(--path-accent);
+}
+
+.chapter-nav-btn.is-locked {
+  opacity: 0.78;
+}
+
+.chapter-btn-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
 
 .chapter-index {
@@ -341,93 +383,33 @@
   font-weight: 800;
   letter-spacing: 0.5px;
   color: var(--path-accent);
-  background: color-mix(in srgb, var(--path-accent) 12%, transparent);
-  padding: 2px 6px;
+  background: color-mix(in srgb, var(--path-accent) 13%, transparent);
+  padding: 2px 7px;
   border-radius: 5px;
   flex-shrink: 0;
 }
 
-.chapter-title-text {
-  flex: 1;
-  font-size: 0.84rem;
-  font-weight: 700;
-  line-height: 1.3;
-}
-
-.chapter-chevron {
-  font-size: 0.68rem;
-  color: var(--text-sub-hex);
-  transition: transform 0.2s ease;
-}
-
-.chapter-chevron.rotated {
-  transform: rotate(90deg);
-}
-
-/* Lessons List with Laravel Docs Vertical Guide Line */
-.lessons-list {
-  list-style: none;
-  margin: 4px 0 6px 12px;
-  padding: 0 0 0 12px;
-  border-left: 1px solid rgba(255, 255, 255, 0.1);
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-:global(body.light-mode) .lessons-list {
-  border-left-color: rgba(15, 23, 42, 0.12);
-}
-
-.lesson-btn {
-  position: relative;
-  width: 100%;
-  display: flex;
+.chapter-meta-right {
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 7px 10px;
-  border: none;
-  border-radius: 7px;
-  background: transparent;
+  gap: 6px;
+}
+
+.chapter-lesson-count {
+  font-size: 0.72rem;
   color: var(--text-sub-hex);
-  font-size: 0.82rem;
   font-weight: 500;
-  text-align: left;
-  line-height: 1.35;
-  cursor: pointer;
-  transition: color 0.15s ease, background 0.15s ease;
 }
 
-.lesson-btn:hover {
-  color: var(--text-light);
-  background: rgba(255, 255, 255, 0.04);
-}
-
-:global(body.light-mode) .lesson-btn:hover {
-  background: rgba(15, 23, 42, 0.04);
-}
-
-.lesson-btn.is-active {
-  color: var(--path-accent);
+.chapter-title-text {
+  font-size: 0.86rem;
   font-weight: 700;
-  background: color-mix(in srgb, var(--path-accent) 10%, transparent);
+  line-height: 1.35;
+  color: inherit;
 }
 
-.lesson-btn.is-active::before {
-  content: '';
-  position: absolute;
-  left: -13px;
-  top: 5px;
-  bottom: 5px;
-  width: 2px;
-  border-radius: 2px;
-  background: var(--path-accent);
-  box-shadow: 0 0 8px var(--path-accent);
-}
-
-.lesson-btn.is-locked {
-  opacity: 0.72;
+.chapter-nav-btn.is-active .chapter-title-text {
+  color: var(--path-accent);
 }
 
 .lock-icon {
