@@ -2,7 +2,6 @@ import axios from 'axios';
 import { ref } from 'vue';
 export const rateLimitUntil = ref(0);
 import router from '../router';
-import { useWipModal } from '../composables/useWipModal';
 import { ssoEnabled, ssoState, loadSsoSession, clearSsoSession } from './sso';
 
 // Konfigurasi instance Axios
@@ -86,45 +85,8 @@ api.interceptors.response.use(
         error.response.data.message = `Terlalu banyak permintaan. Tunggu ${error.retryAfter} detik.`;
       }
     }
-    // 1. Cek apakah ini fitur yang belum jadi / belum di-push (404 Not Found, 501 Not Implemented, atau Server Mati)
-    const isNetworkError = !error.response;
-    const isWipError = error.response && (error.response.status === 404 || error.response.status === 501);
-    
-    if (isNetworkError || isWipError) {
-      // Jika ini error saat cek token di awal, logout, atau speedrun (karena 404 dari database), abaikan agar tidak muncul pop-up WIP
-      if (error.config && (
-        error.config.url === '/auth/me' || 
-        error.config.url === '/auth/logout' ||
-        error.config.url.includes('submit-speedrun') ||
-        error.config.url.includes('/coupons/validate') ||
-        error.config.url.includes('/hints') ||
-        error.config.url.includes('/events') ||
-        error.config.url.includes('/paths') ||
-        error.config.url.includes('/challenges') ||
-        error.config.url.includes('/materials') ||
-        error.config.url.includes('/user/statistics') ||
-        error.config.url.includes('/user/') ||
-        error.config.url.includes('/progress') ||
-        error.config.url.includes('/banners')
-      )) {
-        return Promise.reject(error);
-      }
-      
-      const { openWipModal } = useWipModal();
-      
-      // Jika error terjadi saat memuat daftar/detail tantangan (Belum ada event)
-      if (error.config && error.config.url.includes('/events')) {
-        // Do not hang the promise here, just reject it so the component can handle it
-        return Promise.reject(error);
-      } else {
-        // Pop-up Fitur WIP biasa (Default)
-        const { openWipModal } = useWipModal();
-        openWipModal();
-      }
-      
-      // Return a pending promise so the app doesn't crash on unhandled rejection
-      return Promise.reject(error);
-    }
+    // 1. Jangan tampilkan pop-up WIP saat endpoint mengembalikan 404/501 atau error jaringan
+    //    Biarkan pemanggil/komponen menangani state data kosong secara langsung.
 
     // Tangani error 403 Forbidden secara global (misal: akses konten premium ditolak)
     if (error.response && error.response.status === 403) {
