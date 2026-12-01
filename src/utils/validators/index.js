@@ -1,10 +1,14 @@
 import { validateStdout } from './StdoutValidator.js';
 import { validateSqlResult } from './SqlValidator.js';
 import { validateDom } from './DomValidator.js';
-import { executeCode } from '../runners/index.js';
+import { runAntiCheatChecks, stripStringLiterals } from './AntiCheatValidator.js';
 import { stripCommentsByLanguage } from '../runners/testInputHelper.js';
 
 const PER_CASE_RUNNABLE_LANGUAGES = new Set(['javascript', 'js', 'python', 'php']);
+const SYNTAX_KEYWORDS = new Set([
+  'for', 'while', 'do', 'foreach', 'if', 'else', 'elif', 'elseif', 'switch', 'case',
+  'function', 'def', 'return', 'class', 'try', 'catch', 'async', 'await', 'const', 'let', 'var'
+]);
 
 function checkKeywordConstraints(codeWithoutComments, practiceRaw, isSql, runnerOutputArray) {
   let practiceData = practiceRaw;
@@ -17,12 +21,21 @@ function checkKeywordConstraints(codeWithoutComments, practiceRaw, isSql, runner
   }
   if (!practiceData || typeof practiceData !== 'object') return true;
 
+  const codeWithoutStrings = stripStringLiterals(codeWithoutComments);
+
   const hasKeyword = (keyword) => {
-    if (!isSql) return codeWithoutComments.includes(keyword);
-    if (/^[^a-zA-Z0-9_]+$/.test(keyword.trim())) {
+    const trimmed = String(keyword || '').trim();
+    if (!isSql) {
+      if (SYNTAX_KEYWORDS.has(trimmed.toLowerCase())) {
+        const escaped = trimmed.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        return new RegExp(`(?:^|[^a-zA-Z0-9_])${escaped}(?:[^a-zA-Z0-9_]|$)`).test(codeWithoutStrings);
+      }
       return codeWithoutComments.includes(keyword);
     }
-    const escaped = keyword.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+');
+    if (/^[^a-zA-Z0-9_]+$/.test(trimmed)) {
+      return codeWithoutComments.includes(keyword);
+    }
+    const escaped = trimmed.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+');
     return new RegExp(`(?:^|[^a-zA-Z0-9_])${escaped}(?:[^a-zA-Z0-9_]|$)`, 'i').test(codeWithoutComments);
   };
 
@@ -87,9 +100,22 @@ export async function runValidation(validationType, testCases, runnerOutputArray
 
   const isSql = validationType === 'sql_result' || effectiveLang === 'sql';
 
-  // Anti-Cheat: Required & Restricted Keywords Check
+  // Anti-Cheat 1: Explicit Required & Restricted Keywords Check
   if (lesson?.practice && !checkKeywordConstraints(codeWithoutComments, lesson.practice, isSql, runnerOutputArray)) {
     return false;
+  }
+
+  // Anti-Cheat 2: Smart Anti-Hardcode & Construct Enforcement (JS, Python, PHP)
+  const usesStdoutExecution = !['sql_result', 'string_match', 'dom_check'].includes(validationType);
+  if (usesStdoutExecution && lesson) {
+    const antiCheat = runAntiCheatChecks(codeWithoutComments, lesson, testCases, effectiveLang);
+    if (!antiCheat.passed) {
+      runnerOutputArray.push({
+        type: 'error',
+        text: antiCheat.reason || 'Validasi Gagal: Gunakan logika kode yang sesuai, bukan hardcode.',
+      });
+      return false;
+    }
   }
 
   if (!testCases || testCases.length === 0) return true;
@@ -103,9 +129,9 @@ export async function runValidation(validationType, testCases, runnerOutputArray
 
   // Eksekusi & validasi test case lanjutan (termasuk hidden test) agar solusi hardcode tidak lolos
   const lessonLanguage = String(lesson?.language || 'javascript').toLowerCase();
-  const usesStdoutExecution = !['sql_result', 'string_match', 'dom_check'].includes(validationType);
 
   if (testCases.length > 1 && usesStdoutExecution && PER_CASE_RUNNABLE_LANGUAGES.has(lessonLanguage)) {
+    const { executeCode } = await import('../runners/index.js');
     for (let i = 1; i < testCases.length; i++) {
       const tc = testCases[i];
       let caseOutput = [];
