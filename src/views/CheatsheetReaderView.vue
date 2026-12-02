@@ -221,7 +221,8 @@ const goToUpgrade = () => {
 <style scoped>
 .cheatsheet-reader-view {
   width: 100%;
-  height: 100%;
+  height: 100vh;
+  height: 100dvh;
   display: flex;
   flex-direction: column;
   background: #090e17;
@@ -432,14 +433,18 @@ const goToUpgrade = () => {
   flex: 1;
   width: 100%;
   min-height: 0;
+  display: flex;
+  flex-direction: column;
   position: relative;
   background: #0b0f19;
   overflow: hidden;
 }
 
 .fullpage-cheatsheet-frame {
+  flex: 1;
   width: 100%;
   height: 100%;
+  min-height: 0;
   border: none;
   display: block;
 }
