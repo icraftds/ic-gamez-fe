@@ -60,10 +60,10 @@ function checkKeywordConstraints(codeWithoutComments, practiceRaw, isSql, runner
   return true;
 }
 
-async function validateSingleCase(validationType, testCase, runnerOutputArray, userCode, lesson) {
+async function validateSingleCase(validationType, testCase, runnerOutputArray, userCode, lesson, options = {}) {
   switch (validationType) {
     case 'stdout':
-      return validateStdout(runnerOutputArray, testCase.expected_output);
+      return validateStdout(runnerOutputArray, testCase.expected_output, options);
     case 'sql_result':
       return await validateSqlResult(runnerOutputArray, testCase.expected_output, userCode, lesson);
     case 'string_match': {
@@ -74,7 +74,7 @@ async function validateSingleCase(validationType, testCase, runnerOutputArray, u
     case 'dom_check':
       return validateDom(userCode, testCase.expected_output);
     default:
-      return validateStdout(runnerOutputArray, testCase.expected_output);
+      return validateStdout(runnerOutputArray, testCase.expected_output, options);
   }
 }
 
@@ -89,7 +89,7 @@ async function validateSingleCase(validationType, testCase, runnerOutputArray, u
  * @param {object|null} lesson - Objek lesson aktif
  * @returns {Promise<boolean>} - true jika seluruh test case lolos, false jika tidak
  */
-export async function runValidation(validationType, testCases, runnerOutputArray, userCode, lesson = null) {
+export async function runValidation(validationType, testCases, runnerOutputArray, userCode, lesson = null, options = {}) {
   if (!userCode || userCode.trim() === '') return false;
 
   const effectiveLang = String(lesson?.language || (validationType === 'sql_result' ? 'sql' : (validationType === 'dom_check' ? 'html' : 'javascript'))).toLowerCase();
@@ -108,7 +108,7 @@ export async function runValidation(validationType, testCases, runnerOutputArray
   // Anti-Cheat 2: Smart Anti-Hardcode & Construct Enforcement (JS, Python, PHP)
   const usesStdoutExecution = !['sql_result', 'string_match', 'dom_check'].includes(validationType);
   if (usesStdoutExecution && lesson) {
-    const antiCheat = runAntiCheatChecks(codeWithoutComments, lesson, testCases, effectiveLang);
+    const antiCheat = runAntiCheatChecks(codeWithoutComments, lesson, testCases, effectiveLang, options);
     if (!antiCheat.passed) {
       runnerOutputArray.push({
         type: 'error',
@@ -122,7 +122,7 @@ export async function runValidation(validationType, testCases, runnerOutputArray
 
   // Validasi kasus publik pertama memakai output run utama agar tidak dobel eksekusi
   const firstCase = testCases[0];
-  const firstPassed = await validateSingleCase(validationType, firstCase, runnerOutputArray, userCode, lesson);
+  const firstPassed = await validateSingleCase(validationType, firstCase, runnerOutputArray, userCode, lesson, options);
   if (!firstPassed) {
     return false;
   }
@@ -151,7 +151,7 @@ export async function runValidation(validationType, testCases, runnerOutputArray
       }
 
       const hasCaseError = caseOutput.some((e) => e.type === 'error');
-      const casePassed = !hasCaseError && validateStdout(caseOutput, tc.expected_output);
+      const casePassed = !hasCaseError && validateStdout(caseOutput, tc.expected_output, options);
 
       if (!casePassed) {
         runnerOutputArray.push({

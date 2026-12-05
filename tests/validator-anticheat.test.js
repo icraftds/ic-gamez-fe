@@ -211,3 +211,65 @@ test('required_keywords syntax check cannot be bypassed via string literal', asy
   const real = 'for (let i = 0; i < 1; i++) { console.log("OK"); }';
   assert.equal(await runValidation('stdout', lesson.test_cases, [{ type: 'log', text: 'OK' }], real, lesson), true);
 });
+
+test('strict challenge mode blocks loose substring stdout dump and enforces anti_cheat_meta without solution_code', async () => {
+  const sanitizedChallengeLesson = {
+    slug: 'challenge-sum-even',
+    title: 'Jumlah Bilangan Genap',
+    language: 'javascript',
+    practice: JSON.stringify({
+      initial_code: '// tulis solusi\n',
+      has_hints: true,
+      anti_cheat_meta: {
+        uses_loop: true,
+        uses_for: true,
+        uses_while: false,
+        uses_switch: false,
+        uses_conditional: true,
+        uses_function: false,
+        solution_print_count: 1,
+      },
+      test_cases: [{ input: '', expected_output: '42' }],
+    }),
+    test_cases: [{ input: '', expected_output: '42' }],
+  };
+
+  // 1. Strict mode blocks dumping extra output containing "42"
+  assert.equal(
+    await runValidation(
+      'stdout',
+      sanitizedChallengeLesson.test_cases,
+      [{ type: 'log', text: '0 1 2 42 99 100' }],
+      'for (let i = 0; i < 1; i++) { console.log("0 1 2 42 99 100"); }',
+      sanitizedChallengeLesson,
+      { strict: true }
+    ),
+    false
+  );
+
+  // 2. Strict mode blocks hardcoded single print without loop/logic using server anti_cheat_meta
+  assert.equal(
+    await runValidation(
+      'stdout',
+      sanitizedChallengeLesson.test_cases,
+      [{ type: 'log', text: '42' }],
+      'console.log(42);',
+      sanitizedChallengeLesson,
+      { strict: true }
+    ),
+    false
+  );
+
+  // 3. Genuine loop solution with exact output passes in strict mode
+  assert.equal(
+    await runValidation(
+      'stdout',
+      sanitizedChallengeLesson.test_cases,
+      [{ type: 'log', text: '42' }],
+      'let total = 0; for (let i = 2; i <= 12; i += 2) { total += i; } console.log(total);',
+      sanitizedChallengeLesson,
+      { strict: true }
+    ),
+    true
+  );
+});

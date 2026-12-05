@@ -10,7 +10,7 @@ import { stripCommentsByLanguage } from './runners/testInputHelper.js';
  * @param {Object} lesson - Objek lesson secara utuh (untuk mendapatkan validation_type dan test_cases)
  * @returns {boolean} - True jika output sesuai harapan, False jika tidak
  */
-export const checkOutputMatch = async (lessonLanguage, lessonPractice, runnerOutputArray, currentCode, lesson = null) => {
+export const checkOutputMatch = async (lessonLanguage, lessonPractice, runnerOutputArray, currentCode, lesson = null, options = {}) => {
   // Parsing initial code dari JSON jika format baru (string atau object)
   let initialCodeForCheck = '';
   if (lessonPractice) {
@@ -43,7 +43,7 @@ export const checkOutputMatch = async (lessonLanguage, lessonPractice, runnerOut
   const validationType = lesson?.validation_type || (lessonLanguage === 'sql' ? 'sql_result' : (testCases && testCases.length > 0 ? 'stdout' : null));
 
   if (validationType && testCases && testCases.length > 0) {
-    return await runValidation(validationType, testCases, runnerOutputArray, currentCode, lesson);
+    return await runValidation(validationType, testCases, runnerOutputArray, currentCode, lesson, options);
   }
 
   // 2. LOGIKA LEGACY (VERSI LAMA JAVASCRIPT)
@@ -103,6 +103,7 @@ export const checkOutputMatch = async (lessonLanguage, lessonPractice, runnerOut
   const looseActual = actualOutput.toLowerCase().replace(/\s+/g, ' ').replace(/["']/g, '');
   const looseExpected = expectedOutput.toLowerCase().replace(/\s+/g, ' ').replace(/["']/g, '');
   if (looseActual === looseExpected) return true;
+  if (options?.strict) return false;
   const escaped = looseExpected.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const boundaryRegex = new RegExp(`(?:^|[\\s,;:()<>\\[\\]{}"'!=])${escaped}(?:$|[\\s,;:()<>\\[\\]{}"'!=])`, 'i');
   return boundaryRegex.test(looseActual);

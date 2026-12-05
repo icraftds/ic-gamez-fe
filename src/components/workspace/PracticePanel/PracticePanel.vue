@@ -1,7 +1,7 @@
 <template>
   <div class="practice-panel">
     <!-- Left: Instruction -->
-    <section class="instruction-column">
+    <section class="instruction-column" :class="{ 'is-challenge-protected': isChallenge }" @copy="onInstructionCopy">
       <div class="instruction-content" :class="{ 'has-schema-view': activeInstructionTab === 'schema' && isSqlMode }">
         <header class="instruction-header">
           <div class="header-badges">
@@ -480,7 +480,7 @@ const practiceSections = computed(() => {
         output: (json.test_cases && json.test_cases.length > 0)
           ? String(json.test_cases[0].expected_output || '').replace(/\\n/g, '\n')
           : '',
-        has_hints: !!(json.hints && json.hints.length > 0)
+        has_hints: Boolean(json.has_hints || (json.hints && json.hints.length > 0))
       }
     }
   } catch (e) {
@@ -731,6 +731,25 @@ const customTheme = EditorView.theme({
   }
 }, { dark: true })
 
+const onInstructionCopy = (event) => {
+  if (!props.isChallenge) return
+  event.preventDefault()
+  showToast('Salin teks soal dinonaktifkan pada Mode Tantangan.', 'warning')
+}
+
+const challengeAntiPasteExtension = EditorView.domEventHandlers({
+  paste(event) {
+    event.preventDefault()
+    showToast('Paste tidak diizinkan pada Mode Tantangan. Ketik kode Anda secara langsung!', 'warning')
+    return true
+  },
+  drop(event) {
+    event.preventDefault()
+    showToast('Drag & drop kode tidak diizinkan pada Mode Tantangan.', 'warning')
+    return true
+  }
+})
+
 const editorExtensions = computed(() => {
   let langExtension = javascript()
   if (props.language === 'html') langExtension = html()
@@ -739,13 +758,19 @@ const editorExtensions = computed(() => {
   else if (props.language === 'python') langExtension = python()
   else if (props.language === 'php') langExtension = php()
 
-  return [
+  const extensions = [
     basicSetup,
     langExtension,
     oneDark,
     customTheme,
     EditorView.lineWrapping
   ]
+
+  if (props.isChallenge) {
+    extensions.push(challengeAntiPasteExtension)
+  }
+
+  return extensions
 })
 </script>
 

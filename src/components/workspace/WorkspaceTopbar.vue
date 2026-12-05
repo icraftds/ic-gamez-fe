@@ -4,20 +4,25 @@
       <button
         class="back-btn"
         @click="$emit('back')"
-        :title="'Kembali ke ' + pathTitle"
+        :title="isChallenge ? 'Kembali ke Daftar Tantangan' : 'Kembali ke ' + pathTitle"
       >
         <i class="fa-solid fa-xmark"></i>
       </button>
       <nav class="breadcrumb" aria-label="breadcrumb">
-        <span class="breadcrumb-chapter clickable" @click="$emit('back')" title="Kembali ke Chapter">{{ chapterTitle }}</span>
-        <i v-if="previousLessonTitle" class="fa-solid fa-chevron-right separator"></i>
-        <span v-if="previousLessonTitle" class="breadcrumb-lesson clickable" @click="$emit('prev-lesson')" title="Kembali ke Materi Sebelumnya">{{ previousLessonTitle }}</span>
+        <span class="breadcrumb-chapter clickable" @click="$emit('back')" :title="isChallenge ? 'Kembali ke Tantangan' : 'Kembali ke Chapter'">{{ chapterTitle || (isChallenge ? 'Tantangan Modul' : '') }}</span>
+        <i v-if="!isChallenge && previousLessonTitle" class="fa-solid fa-chevron-right separator"></i>
+        <span v-if="!isChallenge && previousLessonTitle" class="breadcrumb-lesson clickable" @click="$emit('prev-lesson')" title="Kembali ke Materi Sebelumnya">{{ previousLessonTitle }}</span>
         <i class="fa-solid fa-chevron-right separator"></i>
         <span class="breadcrumb-lesson current">{{ lessonTitle }}</span>
       </nav>
     </div>
 
-    <ol class="progress-steps" aria-label="Progress belajar">
+    <div v-if="isChallenge" class="challenge-mode-badge" aria-label="Mode Tantangan Praktik Langsung">
+      <i class="fa-solid fa-bolt"></i>
+      <span>Mode Tantangan • Praktik Langsung</span>
+    </div>
+
+    <ol v-else class="progress-steps" aria-label="Progress belajar">
       <li
         v-for="(step, index) in STEPS"
         :key="step.label"
@@ -83,6 +88,7 @@ defineProps({
   previousLessonTitle: { type: String, default: "" },
   activeStep: { type: Number, required: true },
   lesson: { type: Object, default: () => ({}) },
+  isChallenge: { type: Boolean, default: false },
 });
 
 const isStepDone = (stepNum, lessonObj, currentStep) => {
@@ -106,5 +112,3 @@ onMounted(() => {
   scoped
   src="../../assets/css/components/workspace/WorkspaceTopbar.css"
 ></style>
-
-<style scoped src="../../assets/css/components/workspace/WorkspaceTopbar.css"></style>

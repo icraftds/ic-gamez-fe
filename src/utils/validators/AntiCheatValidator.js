@@ -128,13 +128,17 @@ function hasPackedLiteralOutput(codeWithoutComments, expectedLines) {
  * @param {string} language - Bahasa pemrograman ('javascript', 'python', 'php', ...)
  * @returns {{ passed: boolean, reason?: string }}
  */
-export function runAntiCheatChecks(codeWithoutComments, lesson, testCases = [], language = 'javascript') {
+export function runAntiCheatChecks(codeWithoutComments, lesson, testCases = [], language = 'javascript', options = {}) {
   const lang = String(language || 'javascript').toLowerCase();
   if (!PROCEDURAL_LANGUAGES.has(lang)) {
     return { passed: true };
   }
 
+  const strict = Boolean(options?.strict);
   const practiceData = parsePracticeData(lesson);
+  const meta = practiceData?.anti_cheat_meta && typeof practiceData.anti_cheat_meta === 'object'
+    ? practiceData.anti_cheat_meta
+    : null;
   const solutionCode = typeof practiceData?.solution_code === 'string' ? practiceData.solution_code.trim() : '';
   const initialCode = typeof practiceData?.initial_code === 'string' ? practiceData.initial_code.trim() : '';
   const userSanitized = sanitizeForSyntaxCheck(codeWithoutComments, lang);
@@ -144,9 +148,15 @@ export function runAntiCheatChecks(codeWithoutComments, lesson, testCases = [], 
   const expectedLines = extractExpectedLines(testCases);
 
   // 1. Cek Konstruksi Perulangan (Loop) — mencegah hardcode console.log / print berulang
-  const solutionUsesLoop = solutionSanitized !== '' && hasAnyLoop(solutionSanitized, lang);
-  const solutionUsesFor = solutionSanitized !== '' && hasForLoop(solutionSanitized, lang);
-  const solutionUsesWhile = solutionSanitized !== '' && hasWhileLoop(solutionSanitized);
+  const solutionUsesLoop = meta ? Boolean(meta.uses_loop) : (solutionSanitized !== '' && hasAnyLoop(solutionSanitized, lang));
+  const solutionUsesFor = meta ? Boolean(meta.uses_for) : (solutionSanitized !== '' && hasForLoop(solutionSanitized, lang));
+  const solutionUsesWhile = meta ? Boolean(meta.uses_while) : (solutionSanitized !== '' && hasWhileLoop(solutionSanitized));
+  const solutionUsesSwitch = meta ? Boolean(meta.uses_switch) : (solutionSanitized !== '' && hasSwitch(solutionSanitized));
+  const solutionUsesConditional = meta ? Boolean(meta.uses_conditional) : (solutionSanitized !== '' && hasConditional(solutionSanitized));
+  const solutionUsesFunction = meta ? Boolean(meta.uses_function) : (solutionSanitized !== '' && hasFunctionDef(solutionSanitized, lang));
+  const solutionPrintCount = meta && typeof meta.solution_print_count === 'number'
+    ? meta.solution_print_count
+    : (solutionCode ? countPrintStatements(stripCommentsByLanguage(solutionCode, lang), lang) : 0);
 
   const isForLoopTopic = /\bfor[\s_-]*loop\b|\bperulangan\s+for\b/.test(topicText) && !/\bwhile\b/.test(topicText);
   const isWhileLoopTopic = /\bwhile[\s_-]*loop\b|\bdo[\s_-]*while\b|\bperulangan\s+while\b/.test(topicText) && !/\bfor[\s_-]*loop\b/.test(topicText);
@@ -168,13 +178,14 @@ export function runAntiCheatChecks(codeWithoutComments, lesson, testCases = [], 
 
   if (solutionUsesLoop && !hasAnyLoop(userSanitized, lang)) {
     const userPrintCount = countPrintStatements(codeWithoutComments, lang);
-    const solutionPrintCount = countPrintStatements(stripCommentsByLanguage(solutionCode, lang), lang);
 
     // Blokir jika:
     // (a) Topik eksplisit tentang perulangan, ATAU
-    // (b) Output >= 4 baris dan user mencetak manual berulang (>= 4 print atau packed string)
+    // (b) Mode ketat / Challenge dengan output >= 2 baris tanpa loop, ATAU
+    // (c) Output >= 4 baris dan user mencetak manual berulang (>= 4 print atau packed string)
     if (
       isGeneralLoopTopic ||
+      (strict && expectedLines.length >= 2) ||
       (expectedLines.length >= 4 && (userPrintCount >= 4 || userPrintCount > solutionPrintCount + 1 || hasPackedLiteralOutput(codeWithoutComments, expectedLines)))
     ) {
       return {
@@ -186,7 +197,7 @@ export function runAntiCheatChecks(codeWithoutComments, lesson, testCases = [], 
 
   // 2. Cek Konstruksi Switch Case (hanya jika topik & solusi eksplisit pakai switch)
   const isSwitchTopic = /\bswitch\b/.test(topicText);
-  if (isSwitchTopic && solutionSanitized && hasSwitch(solutionSanitized) && !hasSwitch(userSanitized)) {
+  if (isSwitchTopic && solutionUsesSwitch && !hasSwitch(userSanitized)) {
     return {
       passed: false,
       reason: 'Validasi Gagal: Materi ini melatih struktur `switch`. Gunakan `switch` dalam kode Anda.',
@@ -195,7 +206,7 @@ export function runAntiCheatChecks(codeWithoutComments, lesson, testCases = [], 
 
   // 3. Cek Konstruksi Percabangan (if / else) jika topik & solusi eksplisit percabangan
   const isConditionalTopic = /\b(?:if[\s_-]*else|percabangan|kondisi\s+if|elif|else\s+if)\b/.test(topicText);
-  if (isConditionalTopic && solutionSanitized && hasConditional(solutionSanitized) && !hasConditional(userSanitized)) {
+  if (isConditionalTopic && solutionUsesConditional && !hasConditional(userSanitized)) {
     return {
       passed: false,
       reason: 'Validasi Gagal: Materi ini melatih percabangan (`if` / `else`). Gunakan logika kondisi, bukan mencetak hasil langsung.',
@@ -207,8 +218,7 @@ export function runAntiCheatChecks(codeWithoutComments, lesson, testCases = [], 
   const isFunctionTopic = /\b(?:fungsi|function|arrow[\s_-]*function|rekursi|rekursif|def\s+fungsi)\b/.test(topicText) && !/\b(?:for|while)[\s_-]*loop\b/.test(topicText);
   if (
     isFunctionTopic &&
-    solutionSanitized &&
-    hasFunctionDef(solutionSanitized, lang) &&
+    solutionUsesFunction &&
     !hasFunctionDef(userSanitized, lang) &&
     !initialCode.includes('___')
   ) {
@@ -216,6 +226,19 @@ export function runAntiCheatChecks(codeWithoutComments, lesson, testCases = [], 
       passed: false,
       reason: 'Validasi Gagal: Materi ini melatih pembuatan fungsi. Definisikan dan panggil fungsi dalam kode Anda.',
     };
+  }
+
+  // 5. Mode Tantangan (strict): Cegah hardcode print hasil akhir tanpa logika sama sekali
+  // jika solusi referensi menggunakan konstruksi logika (loop / percabangan / fungsi)
+  if (strict && (solutionUsesLoop || solutionUsesConditional || solutionUsesFunction)) {
+    const userHasLogic = hasAnyLoop(userSanitized, lang) || hasConditional(userSanitized) || hasFunctionDef(userSanitized, lang);
+    const userPrintCount = countPrintStatements(codeWithoutComments, lang);
+    if (!userHasLogic && userPrintCount > 0 && expectedLines.length > 0) {
+      return {
+        passed: false,
+        reason: 'Validasi Gagal: Terdeteksi jawaban hardcode. Implementasikan logika pemrograman (loop, kondisi, atau fungsi) untuk menyelesaikan tantangan ini.',
+      };
+    }
   }
 
   return { passed: true };

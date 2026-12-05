@@ -23,7 +23,8 @@ function deepEqual(a, b) {
   return true;
 }
 
-export function validateStdout(actualOutputArray, expectedOutputText) {
+export function validateStdout(actualOutputArray, expectedOutputText, options = {}) {
+  const strict = Boolean(options?.strict);
   if (expectedOutputText === undefined || expectedOutputText === null) return true;
   const expStr = String(expectedOutputText).trim();
   if (expStr === '') return true;
@@ -70,13 +71,15 @@ export function validateStdout(actualOutputArray, expectedOutputText) {
   // Cocok persis setelah normalisasi spasi
   if (normActualFlat === normExpectedFlat) return true;
 
-  // 4. Token & Boundary Matching:
+  // 4. Token & Boundary Matching (NONAKTIF pada Mode Tantangan / strict agar tidak bisa cheat dump banyak output):
   // Actual output mengandung expected output sebagai token/frasa tersendiri (dibatasi spasi, tanda baca, dsb.)
   // Mencegah '3' cocok di dalam '12345' atau angka lain.
-  const escapedExpected = normExpectedFlat.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const boundaryRegex = new RegExp(`(?:^|[\\s,;:()<>\\[\\]{}"'!=])${escapedExpected}(?:$|[\\s,;:()<>\\[\\]{}"'!=])`, 'i');
-  if (boundaryRegex.test(normActualFlat)) {
-    return true;
+  if (!strict) {
+    const escapedExpected = normExpectedFlat.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const boundaryRegex = new RegExp(`(?:^|[\\s,;:()<>\\[\\]{}"'!=])${escapedExpected}(?:$|[\\s,;:()<>\\[\\]{}"'!=])`, 'i');
+    if (boundaryRegex.test(normActualFlat)) {
+      return true;
+    }
   }
 
   return false;

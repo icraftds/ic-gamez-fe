@@ -292,6 +292,85 @@ export function useLearningPaths() {
     }
   }
 
+  /**
+   * Muat 1 soal tantangan saja (tanpa seluruh chapter/lesson/quizzes) agar masuk dari Tantangan Modul instan.
+   */
+  const fetchSingleLesson = async (pathSlug, chapterId, lessonId, mode = 'challenge', skipLoadingState = false) => {
+    if (!pathSlug || !lessonId) return null
+    try {
+      if (!skipLoadingState) isLoading.value = true
+      const params = mode ? { mode } : undefined
+      const response = await api.get(`/paths/${pathSlug}/lessons/${chapterId || '0'}/${lessonId}`, { params })
+      const lesson = response.data?.data
+      if (!lesson) return null
+
+      const resolvedPathSlug = lesson.path_slug || pathSlug
+      const resolvedPathId = lesson.path_id || resolvedPathSlug
+      const resolvedChapterId = lesson.chapter_id || chapterId
+      const resolvedChapterSlug = lesson.chapter_slug || String(resolvedChapterId)
+
+      let pathIdx = paths.value.findIndex(
+        p => p.slug === resolvedPathSlug || p.slug === pathSlug || String(p.id) === String(resolvedPathId) || String(p.id) === String(pathSlug)
+      )
+
+      if (pathIdx === -1) {
+        const shellPath = {
+          id: resolvedPathId,
+          slug: resolvedPathSlug,
+          title: lesson.path_title || 'Tantangan Coding',
+          icon: 'fa-solid fa-code',
+          is_premium: Boolean(lesson.is_premium),
+          _challengeModeOnly: true,
+          chapters: [
+            {
+              id: resolvedChapterId,
+              slug: resolvedChapterSlug,
+              title: lesson.chapter_title || 'Tantangan',
+              lessons: [lesson],
+            },
+          ],
+        }
+        normalizePathProgress(shellPath)
+        paths.value.push(shellPath)
+      } else {
+        const targetPath = paths.value[pathIdx]
+        if (!Array.isArray(targetPath.chapters)) {
+          targetPath.chapters = []
+        }
+        let chapter = targetPath.chapters.find(
+          c => String(c.id) === String(resolvedChapterId) || c.slug === resolvedChapterSlug || String(c.id) === String(chapterId) || c.slug === chapterId
+        )
+        if (!chapter) {
+          chapter = {
+            id: resolvedChapterId,
+            slug: resolvedChapterSlug,
+            title: lesson.chapter_title || 'Tantangan',
+            lessons: [lesson],
+          }
+          targetPath.chapters.push(chapter)
+        } else {
+          if (!Array.isArray(chapter.lessons)) chapter.lessons = []
+          const lIdx = chapter.lessons.findIndex(
+            l => String(l.id) === String(lesson.id) || (lesson.slug && l.slug === lesson.slug)
+          )
+          if (lIdx !== -1) {
+            chapter.lessons[lIdx] = { ...chapter.lessons[lIdx], ...lesson }
+          } else {
+            chapter.lessons.push(lesson)
+          }
+        }
+        normalizePathProgress(targetPath)
+      }
+
+      return lesson
+    } catch (error) {
+      console.error('Failed to fetch single challenge lesson', error)
+      return null
+    } finally {
+      if (!skipLoadingState) isLoading.value = false
+    }
+  }
+
   const fetchAllPathsDetails = async () => {
     if (paths.value.length === 0) {
       await fetchPaths()
@@ -396,6 +475,7 @@ export function useLearningPaths() {
     isPreparingLesson,
     fetchPaths,
     fetchPathDetails,
+    fetchSingleLesson,
     fetchAllPathsDetails,
     getPathById,
     getChapterById,

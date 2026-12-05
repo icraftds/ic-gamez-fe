@@ -6,15 +6,17 @@
       :path-title="path?.title ?? ''"
       :chapter-title="currentChapter?.title ?? ''"
       :lesson-title="currentLesson?.title ?? ''"
-      :previous-lesson-title="previousLessonTitle"
+      :previous-lesson-title="isChallengeMode ? '' : previousLessonTitle"
       :active-step="activeStep"
       :lesson="currentLesson"
+      :is-challenge="isChallengeMode"
       @back="isChallengeMode ? router.push('/challenges') : router.push({ path: `/learning/${path?.slug || pathId}`, query: { chapter: currentChapter?.slug || currentChapter?.id } })"
       @prev-lesson="goToPrevLesson"
     />
 
     <div class="workspace-body">
       <WorkspaceSidebar
+        v-if="!isChallengeMode"
         v-model:is-collapsed="sidebarCollapsed"
         :path-title="path?.title ?? ''"
         :path-icon="path?.icon ?? ''"
@@ -32,16 +34,16 @@
           <!-- Loading State (tahan render panel jika detail explanation/quizzes sedang dimuat) -->
           <div
             key="loading"
-            v-if="!path?.chapters || (isLoading && (!currentLesson || (!isChallengeMode && (currentLesson.explanation === null || currentLesson.quizzes === undefined))))"
+            v-if="isChallengeMode ? (!currentLesson || (isLoading && currentLesson.practice === undefined)) : (!path?.chapters || (isLoading && (!currentLesson || currentLesson.explanation === null || currentLesson.quizzes === undefined)))"
             class="loading-state"
           >
-            <TerminalLoader size="lg" label="materi belajar" />
+            <TerminalLoader size="lg" :label="isChallengeMode ? 'tantangan' : 'materi belajar'" />
           </div>
 
           <!-- Step 1: Materi -->
           <TheoryPanel
             key="theory"
-            v-else-if="activeStep === STEP.THEORY && currentLesson"
+            v-else-if="!isChallengeMode && activeStep === STEP.THEORY && currentLesson"
             :lesson="currentLesson"
             :is-first-lesson="isFirstLesson"
             @prev="goToPrevLesson"
@@ -51,7 +53,7 @@
           <!-- Step 2: Tes / Kuis -->
           <QuizPanel
             key="quiz"
-            v-else-if="activeStep === STEP.QUIZ && currentLesson"
+            v-else-if="!isChallengeMode && activeStep === STEP.QUIZ && currentLesson"
             :lesson="currentLesson"
             :quiz="currentLesson.quizzes"
             :selected-answer="quiz.selectedAnswer.value"
@@ -169,7 +171,7 @@ const STEP_LABEL = {
 // ── Route & Data ──────────────────────────────────────────────────
 const route = useRoute()
 const router = useRouter()
-const { getPathById, getLessonById, getChapterById, fetchPathDetails, isLoading, isPreparingLesson } = useLearningPaths()
+const { getPathById, getLessonById, getChapterById, fetchPathDetails, fetchSingleLesson, isLoading, isPreparingLesson } = useLearningPaths()
 const { isLoggedIn, isBootstrapping, isPremiumUser, hasModuleAccess } = useUserAccount()
 const { fetchChallengeStats } = useChallengesStats()
 
@@ -196,19 +198,31 @@ const isReady = ref(false)
 const isCurrentLessonIncomplete = () => {
   const l = currentLesson.value
   if (!l) return true
-  if (l.explanation === null && !isChallengeMode.value) return true
-  if (l.quizzes === undefined && !isChallengeMode.value) return true
+  if (isChallengeMode.value) {
+    if (l.practice === undefined) return true
+    if (l.can_access === false && canAccessCurrentPath.value) return true
+    return false
+  }
+  if (l.explanation === null) return true
+  if (l.quizzes === undefined) return true
   if (l.can_access === false && canAccessCurrentPath.value) return true
   return false
 }
 
 onMounted(async () => {
   try {
-    // Pastikan detail (termasuk quizzes & konten lesson) dimuat. Endpoint index tidak me-load quizzes/explanation.
-    const hasQuizzesLoaded = path.value?.chapters?.[0]?.lessons?.[0]?.quizzes !== undefined;
-    
-    if (!path.value || !path.value.chapters || !hasQuizzesLoaded || isCurrentLessonIncomplete() || isChallengeMode.value || path.value._challengeModeOnly) {
-      await fetchPathDetails(pathId.value, false, isChallengeMode.value ? 'challenge' : null)
+    if (isChallengeMode.value) {
+      // Fast path: muat 1 soal tantangan saja tanpa seluruh chapter/lesson/quizzes
+      if (isCurrentLessonIncomplete()) {
+        await fetchSingleLesson(pathId.value, chapterId.value, lessonId.value, 'challenge')
+      }
+    } else {
+      // Pastikan detail (termasuk quizzes & konten lesson) dimuat. Endpoint index tidak me-load quizzes/explanation.
+      const hasQuizzesLoaded = path.value?.chapters?.[0]?.lessons?.[0]?.quizzes !== undefined;
+
+      if (!path.value || !path.value.chapters || !hasQuizzesLoaded || isCurrentLessonIncomplete() || path.value._challengeModeOnly) {
+        await fetchPathDetails(pathId.value, false, null)
+      }
     }
   } finally {
     isPreparingLesson.value = false
@@ -221,7 +235,11 @@ onMounted(async () => {
 
 watch(canAccessCurrentPath, async (canAccess) => {
   if (canAccess && isReady.value && isCurrentLessonIncomplete()) {
-    await fetchPathDetails(pathId.value, true, isChallengeMode.value ? 'challenge' : null)
+    if (isChallengeMode.value) {
+      await fetchSingleLesson(pathId.value, chapterId.value, lessonId.value, 'challenge', true)
+    } else {
+      await fetchPathDetails(pathId.value, true, null)
+    }
   }
 })
 
@@ -288,7 +306,7 @@ const showRewardToast = (xp, label, type = 'quiz', coinz = 0) => {
 }
 
 // ── Local State ───────────────────────────────────────────────────
-const activeStep = ref(STEP.THEORY)
+const activeStep = ref(isChallengeMode.value ? STEP.PRACTICE : STEP.THEORY)
 const sidebarCollapsed = ref(false)
 const showAuthModal = ref(false)
 const showPremiumModal = ref(false)
@@ -299,6 +317,15 @@ const initStepFromQuery = () => {
   const stepParam = route.query.step
   const lesson = currentLesson.value
   const isDirectPracticeLesson = isChallengeMode.value || lesson?.type === 'code' || (Array.isArray(lesson?.quizzes) && lesson.quizzes.length === 0)
+
+  // Mode Tantangan: langsung ke Praktik, tanpa langkah Materi / Tes
+  if (isChallengeMode.value) {
+    if (!isLoggedIn.value && !isBootstrapping.value) {
+      requireAuth(STEP.PRACTICE)
+    }
+    activeStep.value = STEP.PRACTICE
+    return
+  }
 
   if (stepParam === 'quiz') {
     if (!isLoggedIn.value && !isBootstrapping.value) {
@@ -482,8 +509,15 @@ const onPracticeRun = async () => {
   if (hasError) {
     runner.status.value = 'error'
   } else {
-    // Validasi kesesuaian output
-    const isMatch = await checkOutputMatch(lessonLanguage.value, currentLesson.value?.practice, runner.output.value, runner.code.value, currentLesson.value);
+    // Validasi kesesuaian output (mode ketat untuk Challenge)
+    const isMatch = await checkOutputMatch(
+      lessonLanguage.value,
+      currentLesson.value?.practice,
+      runner.output.value,
+      runner.code.value,
+      currentLesson.value,
+      { strict: isChallengeMode.value }
+    );
     
     if (isMatch) {
       runner.status.value = 'success'
