@@ -3,11 +3,11 @@
 import { cheatsheets } from '../../src/data/cheatsheets.js'
 
 export const SITE = {
-  name: 'iC Game-Z',
+  name: 'iC GameZ',
   origin: 'https://gamez.icraftds.id',
   backendOrigin: 'https://icgamez.unikom.my.id',
   summary:
-    'iC Game-Z adalah platform belajar pemrograman berbasis gamifikasi (Bahasa Indonesia) dari iCraftDS: ' +
+    'iC GameZ adalah platform belajar pemrograman berbasis gamifikasi (Bahasa Indonesia) dari iCraftDS: ' +
     'learning path terstruktur, editor kode langsung di browser, kuis, tantangan coding, leaderboard, ' +
     'ensiklopedia konsep pemrograman, dan cheatsheet.',
 }
@@ -18,6 +18,7 @@ export const STATIC_PAGES = [
   { path: '/learning', title: 'Learning Path', changefreq: 'weekly', priority: 0.9 },
   { path: '/encyclopedia', title: 'Ensiklopedia Pemrograman', changefreq: 'weekly', priority: 0.8 },
   { path: '/cheatsheet', title: 'Cheatsheet', changefreq: 'monthly', priority: 0.8 },
+  { path: '/challenges', title: 'Tantangan Coding', changefreq: 'weekly', priority: 0.7 },
   { path: '/pricing', title: 'Harga & Paket', changefreq: 'monthly', priority: 0.7 },
   { path: '/leaderboard', title: 'Leaderboard', changefreq: 'daily', priority: 0.5 },
   { path: '/faq', title: 'FAQ', changefreq: 'monthly', priority: 0.6 },
@@ -82,7 +83,7 @@ export function buildLlmsTxt(origin, { paths = [], sections = [] } = {}) {
     `> ${SITE.summary}`,
     '',
     'Konten utama berbahasa Indonesia. Materi gratis bisa diakses tanpa login; sebagian learning path dan cheatsheet khusus paket PRO.',
-    `Teks lengkap ensiklopedia tersedia di ${origin}/llms-full.txt.`,
+    `Teks lengkap ensiklopedia: [llms-full.txt](${origin}/llms-full.txt)`,
     '',
     '## Learning Path',
     '',

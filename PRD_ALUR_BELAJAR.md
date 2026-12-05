@@ -1,4 +1,4 @@
-# Product Requirements Document (PRD): Strategi Bisnis, Modul Alur Belajar & Ekosistem Game-Z
+# Product Requirements Document (PRD): Strategi Bisnis, Modul Alur Belajar & Ekosistem GameZ
 **Versi Dokumen:** 3.2 (Edisi Standar Mutakhir - Dynamic Microservices Hub & Dual-Rail Payment)  
 **Status:** Approved & Living Blueprint  
 **Pemilik Produk:** Product Owner, System Analyst, Curriculum Engineer, Backend & Frontend Engineers  
@@ -8,11 +8,11 @@
 
 ## 1. Ringkasan Eksekutif (Executive Summary)
 
-**iC Game-Z** adalah platform gamifikasi edukasi pemrograman dan rekayasa perangkat lunak modern. Fitur **Alur Belajar (Learning Path)** adalah produk inti (*core product*) yang memfasilitasi perjalanan belajar terstruktur dari *Novice* hingga *Boss Coder*.
+**iC GameZ** adalah platform gamifikasi edukasi pemrograman dan rekayasa perangkat lunak modern. Fitur **Alur Belajar (Learning Path)** adalah produk inti (*core product*) yang memfasilitasi perjalanan belajar terstruktur dari *Novice* hingga *Boss Coder*.
 
 Dokumen PRD V3.2 ini menyempurnakan arsitektur sistem dengan dua pilar utama:
 1. **Dynamic Microservices & Ecosystem Hub di Panel Admin Filament:**  
-   Seluruh *service* kecil penunjang Game-Z (Microservice Wallet iCoinZ, Payment Gateway DOKU, Portal iC Market, dan SSO Auth) serta parameter bisnis gamifikasi dikelola secara **100% dinamis** melalui panel admin Filament tanpa ketergantungan *hardcoded file environment* (.env).
+   Seluruh *service* kecil penunjang GameZ (Microservice Wallet iCoinZ, Payment Gateway DOKU, Portal iC Market, dan SSO Auth) serta parameter bisnis gamifikasi dikelola secara **100% dinamis** melalui panel admin Filament tanpa ketergantungan *hardcoded file environment* (.env).
 2. **Dual-Rail Payment Architecture:**
    - **Modul Satuan (Eceran) via iCoinZ (c):** Pembelian modul alur belajar menggunakan mata uang virtual game (**iCoinZ**) melalui integrasi *Microservice Wallet*. Jika saldo iCoinZ kurang, sistem memicu pop-up cerdas yang mengarahkan user ke URL Top-Up iC Market dinamis.
    - **Paket Langganan (PRO & EXPERT) via DOKU Payment Gateway (Rupiah / IDR):** Pembelian paket langganan diproses resmi menggunakan mata uang Rupiah via gateway pembayaran **DOKU** melalui `ic-service-payment-gateway`.
@@ -129,7 +129,7 @@ flowchart TD
 
 ## 5. Pusat Konfigurasi Dinamis di Admin Panel Filament (`ManageSettings.php`)
 
-Seluruh service kecil dan integrasi penunjang Game-Z dikelompokkan ke dalam menu terpusat **Pengaturan Sistem (ManageSettings)** di Filament Admin:
+Seluruh service kecil dan integrasi penunjang GameZ dikelompokkan ke dalam menu terpusat **Pengaturan Sistem (ManageSettings)** di Filament Admin:
 
 ```mermaid
 graph LR

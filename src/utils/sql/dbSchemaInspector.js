@@ -1,6 +1,6 @@
 /**
  * dbSchemaInspector.js
- * Visual Data Dictionary & Schema Inspector untuk Database IC Game-Z Store (SQLite).
+ * Visual Data Dictionary & Schema Inspector untuk Database IC GameZ Store (SQLite).
  * Sesuai 100% dengan skema kanonikal 111 materi Alur 13 (SQL & Basis Data).
  */
 
@@ -11,7 +11,7 @@ export const ICGAMEZ_STORE_METADATA = [
     "name": "customers",
     "label": "Pelanggan (Customers)",
     "icon": "fa-solid fa-users",
-    "description": "Data akun pelanggan/pembeli terdaftar di IC Game-Z Store.",
+    "description": "Data akun pelanggan/pembeli terdaftar di IC GameZ Store.",
     "columns": [
       {
         "name": "id",

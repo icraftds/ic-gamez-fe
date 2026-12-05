@@ -134,7 +134,7 @@ export function redirectToSso(target = '/dashboard', type = 'masuk') {
 }
 
 export function stopAuthLoading(force = false) {
-  // If an SSO redirect is in progress, NEVER dismiss the loader on Game Z!
+  // If an SSO redirect is in progress, NEVER dismiss the loader on GameZ!
   // The loader must stay visible until the browser arrives at SSO.
   if (isRedirectingToSso.value && !force) return
 

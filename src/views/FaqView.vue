@@ -6,9 +6,9 @@
       <!-- 0. Top Navigation -->
       <div class="faq-top-nav">
         <div class="top-nav-left">
-          <router-link to="/" class="brand-link" title="Beranda iC Game-Z">
-            <img src="/images/logo-gamez-light.webp" alt="iC Game-Z" class="brand-logo-img logo-light" />
-            <img src="/images/logo-gamez-dark.webp" alt="iC Game-Z" class="brand-logo-img logo-dark" />
+          <router-link to="/" class="brand-link" title="Beranda iC GameZ">
+            <img src="/images/logo-gamez-light.webp" alt="iC GameZ" class="brand-logo-img logo-light" />
+            <img src="/images/logo-gamez-dark.webp" alt="iC GameZ" class="brand-logo-img logo-dark" />
           </router-link>
           <span class="nav-sep">/</span>
           <div class="nav-breadcrumbs">
@@ -66,7 +66,7 @@
               <h4>Butuh Respon Cepat?</h4>
               <p>Kendala pembayaran QRIS atau akun diprioritaskan &lt; 15 menit via WhatsApp.</p>
               <a
-                href="https://wa.me/6285174264123?text=Halo%20Tim%20iC%20Game-Z,%20saya%20butuh%20bantuan..."
+                href="https://wa.me/6285174264123?text=Halo%20Tim%20iC%20GameZ,%20saya%20butuh%20bantuan..."
                 target="_blank"
                 rel="noopener noreferrer"
                 class="sh-btn"
@@ -86,7 +86,7 @@
               Ada yang bisa kami bantu?
             </h1>
             <p class="hero-subtitle">
-              Temukan solusi instan, panduan alur belajar koding, mekanisme gamifikasi XP & Energy, hingga bantuan pembayaran di iC Game-Z.
+              Temukan solusi instan, panduan alur belajar koding, mekanisme gamifikasi XP & Energy, hingga bantuan pembayaran di iC GameZ.
             </p>
 
             <!-- Command / Search Pill Box (Figma & Notion Style) -->
@@ -333,7 +333,7 @@
 
                 <div class="dock-buttons">
                   <a
-                    href="https://wa.me/6285174264123?text=Halo%20Tim%20iC%20Game-Z,%20saya%20ingin%20berkonsultasi..."
+                    href="https://wa.me/6285174264123?text=Halo%20Tim%20iC%20GameZ,%20saya%20ingin%20berkonsultasi..."
                     target="_blank"
                     rel="noopener noreferrer"
                     class="btn-dock-primary"
@@ -450,7 +450,7 @@ const popularTopics = [
 // Diagnostic / Featured Solutions by category (Apple Support style)
 const featuredSolutionsMap = {
   all: {
-    title: 'Panduan Memulai: Menuntaskan Babak Pertama di iC Game-Z',
+    title: 'Panduan Memulai: Menuntaskan Babak Pertama di iC GameZ',
     desc: 'Tiga langkah mudah bagi coder pemula untuk langsung merasakan sensasi koding gamifikasi:',
     steps: [
       '<strong>Pilih Alur Belajar:</strong> Kunjungi menu <em>Alur Belajar</em> dan pilih track sesuai minat (misal: Dasar Web atau Python).',
@@ -515,7 +515,7 @@ const faqs = [
     icon: 'fa-solid fa-laptop-code',
     question: 'Apakah saya perlu menginstal text editor atau compiler di komputer?',
     answerHtml: `
-      <p><strong>Tidak perlu sama sekali!</strong> iC Game-Z telah dilengkapi dengan workspace code editor terintegrasi langsung di dalam browser.</p>
+      <p><strong>Tidak perlu sama sekali!</strong> iC GameZ telah dilengkapi dengan workspace code editor terintegrasi langsung di dalam browser.</p>
       <p>Kamu bisa langsung menulis kode (HTML, CSS, JavaScript, Python, SQL), menjalankannya secara instan, dan melihat hasil terminal output serta pengujian otomatis tanpa setup lokal yang rumit.</p>
     `,
     tip: 'Kamu bisa belajar koding dari perangkat apa saja (laptop, netbook, tablet) asalkan terhubung dengan browser modern seperti Google Chrome, Brave, atau Edge.'
@@ -526,7 +526,7 @@ const faqs = [
     categoryLabel: 'Mulai Belajar',
     tint: '#38bdf8',
     icon: 'fa-solid fa-graduation-cap',
-    question: 'Apakah materi di iC Game-Z cocok untuk pemula yang belum pernah koding sama sekali?',
+    question: 'Apakah materi di iC GameZ cocok untuk pemula yang belum pernah koding sama sekali?',
     answerHtml: `
       <p><strong>Sangat cocok!</strong> Kurikulum kami dirancang dari prinsip <em>zero-to-hero</em> dengan metode micro-learning bertahap.</p>
       <p>Setiap konsep teknis disajikan dengan analogi visual yang mudah dicerna, kuis pemahaman konsep, dan latihan koding interaktif berjenjang dari yang termudah.</p>
@@ -649,9 +649,9 @@ const faqs = [
     categoryLabel: 'Cheatsheet & Sertifikat',
     tint: '#a855f7',
     icon: 'fa-solid fa-vault',
-    question: 'Apa itu Game Z Cheatsheet Vault dan materi apa saja yang tersedia?',
+    question: 'Apa itu GameZ Cheatsheet Vault dan materi apa saja yang tersedia?',
     answerHtml: `
-      <p><strong>Game Z Cheatsheet Vault</strong> adalah kumpulan 24 modul referensi sintaks industri dan bank soal persiapan tes teknis kerja (Technical Interview).</p>
+      <p><strong>GameZ Cheatsheet Vault</strong> adalah kumpulan 24 modul referensi sintaks industri dan bank soal persiapan tes teknis kerja (Technical Interview).</p>
       <p>Mencakup 4 pilar utama: <strong>Data & Bisnis</strong> (Excel 70+ rumus, Google Sheets, SQL Query, Power BI DAX), <strong>Developer & DevOps</strong> (TypeScript, JavaScript ES6+, Git, Docker, Kubernetes, REST API, Postman), <strong>Sistem & Keamanan</strong> (Linux CLI, OWASP Top 10 Web Security, Jaringan TCP/IP, Python), dan <strong>Desain & AI</strong> (Figma Design System, Prompt Engineering, SEO Metrics, Markdown).</p>
       <p>Cheatsheet dilengkapi mode fokus per-materi dan pencarian instan dengan preview rumus langsung.</p>
     `,
@@ -676,7 +676,7 @@ const faqs = [
     categoryLabel: 'Akun & Keamanan',
     tint: '#06b6d4',
     icon: 'fa-solid fa-gift',
-    question: 'Apakah iC Game-Z bisa digunakan secara gratis?',
+    question: 'Apakah iC GameZ bisa digunakan secara gratis?',
     answerHtml: `
       <p><strong>Ya, 100% Gratis untuk memulai!</strong> Siapa pun dapat mendaftar dan menikmati modul pembelajaran dasar, mengerjakan kuis, serta berlatih koding harian.</p>
       <p>Pengguna gratis mendapatkan kuota Energy harian yang diperbarui setiap hari pukul 00:00 WIB. Untuk akses tanpa batas ke seluruh alur lanjutan, 24 Cheatsheet Vault, dan bank soal tes kerja, kamu dapat meng-upgrade ke paket <em>Pro</em> atau <em>Expert</em>.</p>

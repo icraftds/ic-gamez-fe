@@ -7,7 +7,7 @@
         </button>
 
         <div class="auth-modal-header">
-          <h2 class="gradient-text">IC Game-Z</h2>
+          <h2 class="gradient-text">IC GameZ</h2>
         </div>
 
         <div class="auth-tabs">

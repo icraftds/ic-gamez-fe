@@ -6,7 +6,7 @@ Dalam pendekatan monolith, komunikasi jauh lebih sederhana karena tidak ada pera
 ```mermaid
 sequenceDiagram
     participant Frontend as Vue SPA
-    participant Backend as IC Game Z Backend
+    participant Backend as IC GameZ Backend
     participant Pakasir as Pakasir API v2
     
     Frontend->>Backend: POST /api/v1/payments (item_type: premium_plan)
@@ -24,7 +24,7 @@ Tidak ada pesan internal antar server. Segera setelah webhook divalidasi, *benef
 ```mermaid
 sequenceDiagram
     participant Pakasir as Pakasir API v2
-    participant Backend as IC Game Z Backend
+    participant Backend as IC GameZ Backend
     
     Pakasir->>Backend: POST /api/v1/webhooks/pakasir (txn_id, status: completed)
     Backend->>Backend: Validasi X-Secret
@@ -44,7 +44,7 @@ Untuk kebutuhan pengetesan UI/Animasi sebelum Pakasir aktif:
 sequenceDiagram
     participant User
     participant Frontend as Vue SPA
-    participant Backend as IC Game Z Backend
+    participant Backend as IC GameZ Backend
     
     User->>Frontend: Klik "Beli Paket Premium"
     Frontend->>Frontend: Tampilkan Skeleton / Loading

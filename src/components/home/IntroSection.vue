@@ -3,7 +3,7 @@
     <div class="intro-content">
       <h2>Bersiap Untuk Karier Impian Anda</h2>
       <p>
-        Lebih dari ribuan developer telah bergabung dengan komunitas IC Game-Z
+        Lebih dari ribuan developer telah bergabung dengan komunitas IC GameZ
         untuk memvalidasi keahlian mereka, berlatih untuk interview teknis, dan
         menemukan peluang baru. <br /><br />Sistem AI Mentor terintegrasi kami
         akan mendampingi Anda di setiap baris kode, memberikan petunjuk, dan

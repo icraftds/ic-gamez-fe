@@ -497,7 +497,7 @@ export const useChallengeStore = defineStore('challenge', {
           }
 
           if (this.currentStage === 6) {
-              this.openModal('success', 'Selamat!', 'Anda telah menyelesaikan seluruh stage IC Game-Z!', 'Lihat Submissions', () => {
+              this.openModal('success', 'Selamat!', 'Anda telah menyelesaikan seluruh stage IC GameZ!', 'Lihat Submissions', () => {
                   this.activeTab = 'Submissions'
               })
           } else {

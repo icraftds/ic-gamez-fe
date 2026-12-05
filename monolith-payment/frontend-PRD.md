@@ -1,7 +1,7 @@
 # Product Requirements Document (PRD) - Dummy Frontend Payment UI
 
 ## 1. Ringkasan Eksekutif
-Dokumen ini difokuskan pada pengembangan antarmuka (UI) sementara berbasis data palsu (*dummy*) untuk Frontend Vue SPA IC Game Z. Tujuannya adalah mempersiapkan alur UX yang memukau (animasi, *feedback* interaktif, pergantian paket langganan) sambil menunggu API Pakasir benar-benar dihubungkan.
+Dokumen ini difokuskan pada pengembangan antarmuka (UI) sementara berbasis data palsu (*dummy*) untuk Frontend Vue SPA IC GameZ. Tujuannya adalah mempersiapkan alur UX yang memukau (animasi, *feedback* interaktif, pergantian paket langganan) sambil menunggu API Pakasir benar-benar dihubungkan.
 
 ## 2. Tujuan
 - Menyelesaikan pembuatan komponen UI pembayaran secara mandiri (terlepas dari kesiapan *backend* sesungguhnya).

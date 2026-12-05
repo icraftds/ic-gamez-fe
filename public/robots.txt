@@ -1,4 +1,4 @@
-# iC Game-Z — https://gamez.icraftds.id
+# iC GameZ — https://gamez.icraftds.id
 # Public learning content is open to search engines and AI agents.
 # Account, payment and interactive pages are excluded (no public value, user-specific).
 # AI agents: a Markdown index is at /llms.txt and the full encyclopedia text at /llms-full.txt.
@@ -50,5 +50,6 @@ Disallow: /shop
 Disallow: /checkout
 Disallow: /payment/
 Disallow: /workspace
+Disallow: /*?*redirect=
 
 Sitemap: https://gamez.icraftds.id/sitemap.xml

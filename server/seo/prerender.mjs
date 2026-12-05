@@ -62,10 +62,12 @@ async function mapLimit(items, limit, fn) {
 }
 
 async function loadContent() {
+  // Detail URLs that are not prerendered return 404 (see vercel.json), so missing content
+  // must fail the build. A failed build leaves the previous deployment live.
   const [paths, plans, sections] = await Promise.all([
-    settle('learning paths', getJson('/paths'), []),
+    getJson('/paths'),
     settle('plans', getJson('/plans'), []),
-    settle('encyclopedia', getJson('/encyclopedia'), []),
+    getJson('/encyclopedia'),
   ])
   const pathList = (paths || []).filter((p) => isSlug(p.slug))
   const topicSlugs = (sections || []).flatMap((s) => (s.topics || []).map((t) => t.slug)).filter(isSlug)
@@ -73,7 +75,9 @@ async function loadContent() {
   const pathDetails = Object.fromEntries((await mapLimit(pathList, 4, async (p) =>
     [p.slug, await settle(`path ${p.slug}`, getJson(`/paths/${p.slug}`), null)])).filter(([, d]) => d))
   const topics = Object.fromEntries((await mapLimit(topicSlugs, 6, async (slug) =>
-    [slug, await settle(`topic ${slug}`, getJson(`/encyclopedia/${slug}`), null)])).filter(([, t]) => t))
+    [slug, await getJson(`/encyclopedia/${slug}`)])).filter(([, t]) => t))
+
+  if (!pathList.length || !topicSlugs.length) throw new Error('API returned no learning paths or no encyclopedia topics')
 
   console.log(`[prerender] content: ${pathList.length} paths (${Object.keys(pathDetails).length} detailed), ${Object.keys(topics).length} articles, ${(plans || []).length} plans`)
   return { paths: pathList, plans: plans || [], sections: sections || [], pathDetails, topics }

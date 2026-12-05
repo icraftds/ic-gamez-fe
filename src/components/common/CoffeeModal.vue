@@ -1,7 +1,7 @@
 <template>
-  <div class="modal-overlay" :class="{ active: modelValue }">
+  <div class="modal-overlay" :class="{ active: modelValue }" :inert="!modelValue">
     <div class="modal-content">
-      <button class="modal-close" @click="$emit('update:modelValue', false)">
+      <button class="modal-close" aria-label="Tutup" @click="$emit('update:modelValue', false)">
         <i class="fa-solid fa-xmark"></i>
       </button>
       <div class="coffee-icon">

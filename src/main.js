@@ -9,7 +9,7 @@ import { initCsrf } from './services/api'
 const app = createApp(App)
 
 app.config.errorHandler = (err, instance, info) => {
-  console.error('[IC Game-Z Error]', err, info)
+  console.error('[IC GameZ Error]', err, info)
 }
 
 import CyberEnergy from './components/ui/CyberEnergy.vue'

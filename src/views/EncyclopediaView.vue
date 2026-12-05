@@ -76,8 +76,8 @@
           <ArticleReader v-else-if="selectedTopic" :article="selectedTopic" />
           <div v-else class="empty-article-state">
             <i class="fa-solid fa-book-open-reader"></i>
-            <h3>Pilih Topik Ensiklopedia</h3>
-            <p>Silakan pilih salah satu topik di panel samping untuk mempelajari teori mendalam, best practices industri, dan tips kerja dunia nyata.</p>
+            <h1>Ensiklopedia Pemrograman</h1>
+            <p>Penjelasan konsep pemrograman dalam Bahasa Indonesia, dari dasar hingga lanjutan. Silakan pilih salah satu topik di panel samping untuk mempelajari teori mendalam, best practices industri, dan tips kerja dunia nyata.</p>
           </div>
         </main>
       </div>

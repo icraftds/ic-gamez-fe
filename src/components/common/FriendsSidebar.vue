@@ -350,7 +350,7 @@ const handleRemoveFriend = async (userId) => {
         </div>
         <div class="fs-header-texts">
           <h3 class="fs-title">Daftar Teman</h3>
-          <span class="fs-subtitle">Komunitas & Koneksi Game-Z</span>
+          <span class="fs-subtitle">Komunitas & Koneksi GameZ</span>
         </div>
       </div>
       <button class="fs-close-btn" @click="toggleFriendsSidebar()" title="Tutup">

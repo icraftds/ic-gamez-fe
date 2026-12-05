@@ -6,9 +6,9 @@
       <!-- 0. Top Navigation -->
       <div class="terms-top-nav">
         <div class="top-nav-left">
-          <router-link to="/" class="brand-link" title="Beranda iC Game-Z">
-            <img src="/images/logo-gamez-light.webp" alt="iC Game-Z" class="brand-logo-img logo-light" />
-            <img src="/images/logo-gamez-dark.webp" alt="iC Game-Z" class="brand-logo-img logo-dark" />
+          <router-link to="/" class="brand-link" title="Beranda iC GameZ">
+            <img src="/images/logo-gamez-light.webp" alt="iC GameZ" class="brand-logo-img logo-light" />
+            <img src="/images/logo-gamez-dark.webp" alt="iC GameZ" class="brand-logo-img logo-dark" />
           </router-link>
           <span class="nav-sep">/</span>
           <div class="nav-breadcrumbs">
@@ -106,7 +106,7 @@
         <main class="terms-main-stream">
           <!-- Document Header -->
           <header class="terms-doc-header">
-            <h1 class="terms-title">Syarat & Ketentuan Layanan iC Game-Z</h1>
+            <h1 class="terms-title">Syarat & Ketentuan Layanan iC GameZ</h1>
             <p class="terms-meta-date">
               Terakhir Diperbarui: <strong>10 November 2026</strong> &middot; Berlaku untuk Seluruh Pengguna Platform PT. Nirmala Kreasi Bersama
             </p>
@@ -118,7 +118,7 @@
               <i class="fa-solid fa-file-contract"></i>
             </div>
             <div class="agreement-text">
-              <strong>Persetujuan Pengguna:</strong> Dengan mendaftar akun, mengakses, atau menggunakan platform <strong>iC Game-Z</strong>, Anda menyatakan bahwa Anda telah membaca, memahami, dan menyetujui untuk terikat secara sah oleh seluruh Syarat & Ketentuan ini.
+              <strong>Persetujuan Pengguna:</strong> Dengan mendaftar akun, mengakses, atau menggunakan platform <strong>iC GameZ</strong>, Anda menyatakan bahwa Anda telah membaca, memahami, dan menyetujui untuk terikat secara sah oleh seluruh Syarat & Ketentuan ini.
             </div>
           </div>
 
@@ -168,7 +168,7 @@
               </div>
               <div class="article-body">
                 <p>
-                  Platform <strong>iC Game-Z</strong> ("Platform") dikelola dan dioperasikan secara resmi oleh <strong>PT. Nirmala Kreasi Bersama</strong> melalui divisi teknologi <strong>iCraft Digital Service</strong> ("Kami").
+                  Platform <strong>iC GameZ</strong> ("Platform") dikelola dan dioperasikan secara resmi oleh <strong>PT. Nirmala Kreasi Bersama</strong> melalui divisi teknologi <strong>iCraft Digital Service</strong> ("Kami").
                 </p>
                 <p>
                   "Pengguna" atau "Anda" adalah setiap individu yang mengakses platform, baik sebagai pengguna gratis, pembeli item di GameZ Shop, maupun pelanggan paket langganan Pro atau Expert.
@@ -261,10 +261,10 @@
               </div>
               <div class="article-body">
                 <p>
-                  Seluruh kurikulum alur belajar, naskah materi, soal kuis, aset visual/ilustrasi, modul cheatsheet, algoritma evaluasi kode, serta merek dagang <strong>iC Game-Z</strong> dan <strong>iCraft Digital Service</strong> adalah hak kekayaan intelektual eksklusif milik <strong>PT. Nirmala Kreasi Bersama</strong> yang dilindungi undang-undang hak cipta Republik Indonesia.
+                  Seluruh kurikulum alur belajar, naskah materi, soal kuis, aset visual/ilustrasi, modul cheatsheet, algoritma evaluasi kode, serta merek dagang <strong>iC GameZ</strong> dan <strong>iCraft Digital Service</strong> adalah hak kekayaan intelektual eksklusif milik <strong>PT. Nirmala Kreasi Bersama</strong> yang dilindungi undang-undang hak cipta Republik Indonesia.
                 </p>
                 <p>
-                  Pengguna diberikan lisensi terbatas, non-eksklusif, dan tidak dapat dipindahtangankan semata-mata untuk keperluan pembelajaran pribadi non-komersial. Dilarang keras mendistribusikan ulang, menyalin secara massal, menjual kembali, atau mempublikasikan materi berbayar iC Game-Z ke platform lain tanpa izin tertulis dari kami.
+                  Pengguna diberikan lisensi terbatas, non-eksklusif, dan tidak dapat dipindahtangankan semata-mata untuk keperluan pembelajaran pribadi non-komersial. Dilarang keras mendistribusikan ulang, menyalin secara massal, menjual kembali, atau mempublikasikan materi berbayar iC GameZ ke platform lain tanpa izin tertulis dari kami.
                 </p>
               </div>
             </article>
@@ -285,7 +285,7 @@
                   Kami berupaya keras menjaga ketersediaan layanan platform setinggi mungkin. Namun demikian, pemeliharaan sistem terencana (scheduled maintenance), pembaruan server, atau gangguan jaringan infrastruktur pihak ketiga dapat menyebabkan layanan tidak dapat diakses untuk sementara waktu.
                 </p>
                 <p>
-                  iC Game-Z disediakan berdasarkan prinsip <em>"sebagaimana adanya" (as is)</em>. Kami tidak bertanggung jawab atas kerugian tidak langsung atau kehilangan data akibat kelalaian pengguna dalam menjaga kerahasiaan kredensial akun pribadinya.
+                  iC GameZ disediakan berdasarkan prinsip <em>"sebagaimana adanya" (as is)</em>. Kami tidak bertanggung jawab atas kerugian tidak langsung atau kehilangan data akibat kelalaian pengguna dalam menjaga kerahasiaan kredensial akun pribadinya.
                 </p>
               </div>
             </article>

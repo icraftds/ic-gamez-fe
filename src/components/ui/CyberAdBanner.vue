@@ -129,7 +129,7 @@ onUnmounted(() => {
       </button>
     </div>
 
-    <!-- State 2: Active Banner (Consistent Fixed Height & Game-Z Native UI) -->
+    <!-- State 2: Active Banner (Consistent Fixed Height & GameZ Native UI) -->
     <section
       v-else
       class="gz-ad-banner"

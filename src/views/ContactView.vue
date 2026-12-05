@@ -6,9 +6,9 @@
       <!-- 0. Top Navigation -->
       <div class="contact-top-nav">
         <div class="top-nav-left">
-          <router-link to="/" class="brand-link" title="Beranda iC Game-Z">
-            <img src="/images/logo-gamez-light.webp" alt="iC Game-Z" class="brand-logo-img logo-light" />
-            <img src="/images/logo-gamez-dark.webp" alt="iC Game-Z" class="brand-logo-img logo-dark" />
+          <router-link to="/" class="brand-link" title="Beranda iC GameZ">
+            <img src="/images/logo-gamez-light.webp" alt="iC GameZ" class="brand-logo-img logo-light" />
+            <img src="/images/logo-gamez-dark.webp" alt="iC GameZ" class="brand-logo-img logo-dark" />
           </router-link>
           <span class="nav-sep">/</span>
           <div class="nav-breadcrumbs">
@@ -28,7 +28,7 @@
 
       <!-- 1. Hero Header -->
       <header class="contact-header">
-        <h1 class="contact-title"><span class="gradient-text">Hubungi Tim iC Game-Z</span></h1>
+        <h1 class="contact-title"><span class="gradient-text">Hubungi Tim iC GameZ</span></h1>
         <p class="contact-subtitle">
           Punya pertanyaan seputar materi belajar, kendala akun, transaksi QRIS, atau ide kolaborasi? Kami siap mendengarkan dan membantu Anda.
         </p>
@@ -40,7 +40,7 @@
         <aside class="contact-channels-col">
           <!-- WhatsApp Support -->
           <a
-            href="https://wa.me/6285174264123?text=Halo%20Tim%20Support%20iC%20Game-Z,%20saya%20butuh%20bantuan%20terkait..."
+            href="https://wa.me/6285174264123?text=Halo%20Tim%20Support%20iC%20GameZ,%20saya%20butuh%20bantuan%20terkait..."
             target="_blank"
             rel="noopener noreferrer"
             class="channel-card"
@@ -58,7 +58,7 @@
 
           <!-- Email Support -->
           <a
-            href="mailto:support@icraftds.id?subject=Bantuan%20Platform%20iC%20Game-Z"
+            href="mailto:support@icraftds.id?subject=Bantuan%20Platform%20iC%20GameZ"
             class="channel-card"
           >
             <div class="channel-icon-wrap email">
@@ -316,7 +316,7 @@ const handleSubmitForm = async () => {
   const phoneText = form.value.phone ? form.value.phone : '-'
 
   const waText = [
-    `*TIKET BANTUAN RESMI - iC GAME-Z*`,
+    `*TIKET BANTUAN RESMI - iC GAMEZ*`,
     `━━━━━━━━━━━━━━━━━━━━━━`,
     `📌 *No. Tiket:* #TICKET-${ticketId}`,
     `👤 *Nama Lengkap:* ${form.value.name}`,
@@ -328,7 +328,7 @@ const handleSubmitForm = async () => {
     `💬 *Detail Pesan / Kendala:*`,
     `${form.value.message}`,
     `━━━━━━━━━━━━━━━━━━━━━━`,
-    `_Pesan otomatis via Form Bantuan iC Game-Z_`
+    `_Pesan otomatis via Form Bantuan iC GameZ_`
   ].join('\n')
 
   const waUrl = `https://wa.me/6285174264123?text=${encodeURIComponent(waText)}`

@@ -1,5 +1,5 @@
 # Blueprint & Pemetaan Komprehensif 5 Soal Kuis per Modul
-## Kurikulum Terintegrasi IC Game-Z (Edisi Standar Mutakhir 2026)
+## Kurikulum Terintegrasi IC GameZ (Edisi Standar Mutakhir 2026)
 
 - **Dokumen:** Rencana Strategis & Pemetaan Soal Kuis Alur Belajar
 - **Status:** Siap Audit Pengguna *(Ready for User Audit)*
@@ -277,4 +277,4 @@ Untuk mencegah pengulangan soal seperti kondisi saat ini:
 
 ## 8. Lembar Persetujuan Audit
 
-Dokumen ini disimpan untuk ditinjau oleh pengguna. Seluruh arsitektur kurikulum, rincian bab, pemetaan butir soal, dan strategi eksekusi telah diselaraskan dengan PRD Alur Belajar IC Game-Z 2026.
+Dokumen ini disimpan untuk ditinjau oleh pengguna. Seluruh arsitektur kurikulum, rincian bab, pemetaan butir soal, dan strategi eksekusi telah diselaraskan dengan PRD Alur Belajar IC GameZ 2026.

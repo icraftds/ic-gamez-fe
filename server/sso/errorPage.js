@@ -43,7 +43,7 @@ export function resolveSsoErrorDetails({ status = 503, code = 'sso_unavailable',
         return {
             badge: 'Callback Tidak Valid',
             title: 'Autentikasi Tidak Dapat Dilanjutkan',
-            description: 'Data balasan autentikasi tidak valid atau tidak lengkap. Silakan ulangi proses masuk dari iC Game Z.',
+            description: 'Data balasan autentikasi tidak valid atau tidak lengkap. Silakan ulangi proses masuk dari iC GameZ.',
         }
     }
     if (status === 401 || ['session_expired', 'session_revoked', 'reauthorization_required'].includes(code)) {
@@ -96,7 +96,7 @@ export function renderSsoErrorHtml({ status = 503, code = 'sso_unavailable', mes
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>${safeTitle} — iC Game Z</title>
+  <title>${safeTitle} — iC GameZ</title>
   <style>
     :root {
       color-scheme: dark;
@@ -215,7 +215,7 @@ export function renderSsoErrorHtml({ status = 503, code = 'sso_unavailable', mes
 </head>
 <body>
   <main role="main">
-    <div class="brand"><span class="brand-dot" aria-hidden="true"></span> iC Game Z</div>
+    <div class="brand"><span class="brand-dot" aria-hidden="true"></span> iC GameZ</div>
     <span class="badge">${safeBadge}</span>
     <h1>${safeTitle}</h1>
     <p>${safeDescription}</p>

@@ -18,7 +18,7 @@ import { runValidation } from '../src/utils/validators/index.js'
 
 const API_BASE = 'http://localhost:8000/api'
 const AUTH_TOKEN = 'qa-rzranz07-token'
-const ALUR_BELAJAR_DIR = 'd:/Project/Icraft/ic-Game Z - Backend/database/Alur Belajar'
+const ALUR_BELAJAR_DIR = 'd:/Project/Icraft/ic-GameZ - Backend/database/Alur Belajar'
 
 function apiRequest(endpoint, method = 'GET', postData = null) {
   return new Promise((resolve, reject) => {
@@ -105,7 +105,7 @@ function getLocalLessonData(folderName, chapterIndex, lessonIndex) {
 async function runQa() {
   console.log('='.repeat(95))
   console.log(' SOFTWARE QUALITY ASSURANCE (QA) - FULL COMPREHENSIVE TEST SUITE')
-  console.log(' Platform    : IC Game-Z (Learning Experience Engine)')
+  console.log(' Platform    : IC GameZ (Learning Experience Engine)')
   console.log(' User Tested : rzranz07 (Randi Zakaria Putra, S.Kom - Expert Plan)')
   console.log(' Target Scope: 15 Alur Belajar, Seluruh Bab, 1-3 Materi per Bab')
   console.log('='.repeat(95))
@@ -330,7 +330,7 @@ async function runQa() {
 
   // Final Summary
   console.log('='.repeat(95))
-  console.log(' REKAPITULASI LAPORAN QA ENGINEERING (IC GAME-Z)')
+  console.log(' REKAPITULASI LAPORAN QA ENGINEERING (IC GAMEZ)')
   console.log('='.repeat(95))
   console.log(`• Penguji Terverifikasi     : ${user.name} (${user.email})`)
   console.log(`• Total Alur Belajar Diuji  : ${stats.totalPaths} / 15 (100% Selesai)`)

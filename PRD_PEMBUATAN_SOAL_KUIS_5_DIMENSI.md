@@ -1,5 +1,5 @@
 # Product Requirements Document (PRD)
-# Sistem Standar Pembuatan Soal Kuis 5 Dimensi Kurikulum IC Game-Z
+# Sistem Standar Pembuatan Soal Kuis 5 Dimensi Kurikulum IC GameZ
 
 **Versi:** 1.0 (Edisi Standar Mutakhir 2026)  
 **Status:** Approved & Ready for Execution  
@@ -10,11 +10,11 @@
 
 ## 1. Ringkasan Eksekutif (Executive Summary)
 
-Fitur **Kuis Evaluasi (Quiz Step)** pada platform IC Game-Z merupakan jembatan pedagogis krusial antara **Teori (Theory Step)** dan **Praktik Koding Interaktif (Practice Step)**. Setiap materi wajib dilengkapi dengan **5 butir soal kuis pilihan ganda**.
+Fitur **Kuis Evaluasi (Quiz Step)** pada platform IC GameZ merupakan jembatan pedagogis krusial antara **Teori (Theory Step)** dan **Praktik Koding Interaktif (Practice Step)**. Setiap materi wajib dilengkapi dengan **5 butir soal kuis pilihan ganda**.
 
 Berdasarkan audit kurikulum komprehensif, ditemukan bahwa pada 11 dari 12 alur belajar (1.191 modul), soal ke-2 hingga ke-5 masih dihasilkan oleh skrip regex otomatis yang menghasilkan pertanyaan seragam dan pilihan pengecoh (*distractor*) klise yang tidak menguji nalar teknis. 
 
-PRD ini mendefinisikan standar arsitektur baru: **Framework Pembuatan Soal 5 Dimensi Taksonomi IC Game-Z**, standar kualitas opsi jawaban ilmiah (*plausible distractors*), spesifikasi skema data, serta alur kerja produksi (baik via human review maupun AI-assisted content engine) untuk menggantikan 4.764 soal template menjadi soal yang otentik, kontekstual, dan menginspirasi pembelajar.
+PRD ini mendefinisikan standar arsitektur baru: **Framework Pembuatan Soal 5 Dimensi Taksonomi IC GameZ**, standar kualitas opsi jawaban ilmiah (*plausible distractors*), spesifikasi skema data, serta alur kerja produksi (baik via human review maupun AI-assisted content engine) untuk menggantikan 4.764 soal template menjadi soal yang otentik, kontekstual, dan menginspirasi pembelajar.
 
 ---
 
@@ -39,7 +39,7 @@ Mekanisme skrip tersebut:
 
 ### 2.2. Dampak Pedagogis & User Experience (UX)
 1. **Kegagalan Evaluasi Belajar:** Opsi pengecoh terlalu absurd sehingga peserta dapat menebak jawaban benar tanpa membaca teori, semata-mata karena 3 opsi lainnya tidak masuk akal.
-2. **Kelelahan Kognitif & Kebosanan (*Quiz Fatigue*):** Menemukan kalimat tanya yang sama berulang kali di 100+ modul menurunkan wibawa pedagogis dan nilai gamifikasi IC Game-Z.
+2. **Kelelahan Kognitif & Kebosanan (*Quiz Fatigue*):** Menemukan kalimat tanya yang sama berulang kali di 100+ modul menurunkan wibawa pedagogis dan nilai gamifikasi IC GameZ.
 3. **Absennya Kemampuan Membaca Kode (*Code Reading/Debugging*):** Modul-modul tingkat lanjut (seperti Express middleware, query SQL agregasi, atau React hooks) sama sekali tidak menguji pembacaan snippet kode pada tahap kuis.
 
 ### 2.3. Benchmark: Gold Standard Jalur `dasar-pemrograman`
