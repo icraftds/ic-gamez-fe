@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "vite build --ssrManifest && vite build --ssr src/entry-server.js --outDir dist-ssr && node server/seo/prerender.mjs",
     "preview": "vite preview",
-    "test": "node --test tests/integration.test.js tests/seo-crawlers.test.js tests/seo-prerender.test.js",
+    "test": "node --test tests/integration.test.js tests/seo-crawlers.test.js tests/seo-prerender.test.js tests/cheatsheet-access.test.js",
     "typecheck": "vue-tsc --noEmit --allowJs --checkJs false --target ES2022 --module ESNext --moduleResolution bundler src/main.js",
     "build:spa": "vite build"
   },

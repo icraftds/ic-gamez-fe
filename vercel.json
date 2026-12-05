@@ -42,7 +42,16 @@
       "statusCode": 301
     }
   ],
+  "functions": {
+    "api/cheatsheet.js": {
+      "includeFiles": "protected/cheatsheet/**"
+    }
+  },
   "rewrites": [
+    {
+      "source": "/cheatsheet/:file([a-z0-9-]+\\.html|script\\.js)",
+      "destination": "/api/cheatsheet?file=:file"
+    },
     {
       "source": "/auth/start",
       "destination": "/api/sso?__sso_route=start"
@@ -76,11 +85,15 @@
       "destination": "/api/seo?file=llms-full"
     },
     {
+      "source": "/learning/:pathId/lesson/:chapterId/:lessonId",
+      "destination": "/spa.html"
+    },
+    {
       "source": "/(login|auto-login|register|workspace|learning|challenges|dashboard|notifications|encyclopedia|cheatsheet|shop|leaderboard|coderz|profile|pricing|developer|checkout|payment|materials|faq|panduan|hubungi-kami|tentang-kami|kebijakan-privasi|syarat-ketentuan)",
       "destination": "/spa.html"
     },
     {
-      "source": "/(login|auto-login|register|workspace|learning|challenges|dashboard|notifications|encyclopedia|cheatsheet|shop|leaderboard|coderz|profile|pricing|developer|checkout|payment|materials|faq|panduan|hubungi-kami|tentang-kami|kebijakan-privasi|syarat-ketentuan)/(.*)",
+      "source": "/(login|auto-login|register|workspace|challenges|dashboard|notifications|shop|leaderboard|coderz|profile|pricing|developer|checkout|payment|materials|faq|panduan|hubungi-kami|tentang-kami|kebijakan-privasi|syarat-ketentuan)/(.*)",
       "destination": "/spa.html"
     }
   ],

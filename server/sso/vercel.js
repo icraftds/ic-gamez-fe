@@ -25,22 +25,26 @@ export function functionRequestUrl(requestUrl, query = {}) {
     return url
 }
 
+export function ssoConfiguration() {
+    return {
+        ...GAMEZ_CONTRACT, enabled: process.env.SSO_ENABLED === 'true',
+        issuer: process.env.SSO_ISSUER || GAMEZ_CONTRACT.issuer,
+        clientId: process.env.SSO_CLIENT_ID || GAMEZ_CONTRACT.clientId,
+        redirectUri: process.env.SSO_REDIRECT_URI || GAMEZ_CONTRACT.redirectUri,
+        appOrigin: process.env.APP_ORIGIN || GAMEZ_CONTRACT.appOrigin,
+        backendOrigin: process.env.PRODUCT_BACKEND_URL || GAMEZ_CONTRACT.backendOrigin,
+        clientSecret: process.env.SSO_CLIENT_SECRET || '',
+        encryptionKey: process.env.BFF_SESSION_ENCRYPTION_KEY || '',
+        redisUrl: process.env.UPSTASH_REDIS_REST_URL || '',
+        redisToken: process.env.UPSTASH_REDIS_REST_TOKEN || '',
+        environment: process.env.VERCEL_ENV || 'development',
+    }
+}
+
 export default async function handler(req, res) {
     let response
     try {
-        const configuration = {
-            ...GAMEZ_CONTRACT, enabled: process.env.SSO_ENABLED === 'true',
-            issuer: process.env.SSO_ISSUER || GAMEZ_CONTRACT.issuer,
-            clientId: process.env.SSO_CLIENT_ID || GAMEZ_CONTRACT.clientId,
-            redirectUri: process.env.SSO_REDIRECT_URI || GAMEZ_CONTRACT.redirectUri,
-            appOrigin: process.env.APP_ORIGIN || GAMEZ_CONTRACT.appOrigin,
-            backendOrigin: process.env.PRODUCT_BACKEND_URL || GAMEZ_CONTRACT.backendOrigin,
-            clientSecret: process.env.SSO_CLIENT_SECRET || '',
-            encryptionKey: process.env.BFF_SESSION_ENCRYPTION_KEY || '',
-            redisUrl: process.env.UPSTASH_REDIS_REST_URL || '',
-            redisToken: process.env.UPSTASH_REDIS_REST_TOKEN || '',
-            environment: process.env.VERCEL_ENV || 'development',
-        }
+        const configuration = ssoConfiguration()
         const requestHeaders = new Headers()
         for (const [name, value] of Object.entries(req.headers)) {
             if (typeof value === 'string') requestHeaders.set(name, value)
