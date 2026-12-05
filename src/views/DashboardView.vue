@@ -351,7 +351,7 @@ body:not(.light-mode) .sidebar-capsule {
 
 .capsule-theme-spacer {
   width: 52px;
-  height: 94px;
+  height: 36px;
   flex-shrink: 0;
   pointer-events: none;
 }
@@ -364,6 +364,7 @@ body:not(.light-mode) .sidebar-capsule {
 
 /* 3. Bottom Capsule */
 .capsule-bottom {
+  margin-top: auto;
   padding: 8px 6px;
   gap: 8px;
 }
