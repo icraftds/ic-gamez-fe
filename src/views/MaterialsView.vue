@@ -34,6 +34,7 @@
       </router-link>
 
       <div class="topbar-right">
+        <!-- Theme toggle temporarily disabled
         <button
           type="button"
           class="theme-toggle-icon"
@@ -43,6 +44,7 @@
         >
           <i :class="isLightMode ? 'fa-solid fa-moon' : 'fa-solid fa-sun'"></i>
         </button>
+        -->
 
         <div v-if="isPremiumUser" class="topbar-tier-pill pro">
           <i class="fa-solid fa-crown"></i>

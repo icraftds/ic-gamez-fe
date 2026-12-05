@@ -112,12 +112,14 @@
 
         <template v-else>
           <!-- Guest state -->
+          <!-- Theme toggle temporarily disabled
           <div class="nav-capsule nav-actions-capsule">
             <button @click="toggleTheme" class="nav-icon-btn" :aria-label="isLightMode ? 'Beralih ke Dark Mode' : 'Beralih ke Light Mode'">
               <i :class="isLightMode ? 'fa-solid fa-moon' : 'fa-solid fa-sun'"></i>
               <span class="nav-tooltip">{{ isLightMode ? 'Mode Gelap' : 'Mode Terang' }}</span>
             </button>
           </div>
+          -->
 
           <div class="nav-capsule nav-login-capsule" @click="handleAuthClick('masuk')">
             <a :href="authHref" class="nav-login-link" @click.prevent.stop="handleAuthClick('masuk')">

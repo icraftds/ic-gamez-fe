@@ -139,7 +139,7 @@ const getTabIcon = (id) => {
     <div class="dash-layout">
       <!-- Floating Modular Sidebar (Matching Image 2) -->
       <aside class="dash-floating-sidebar">
-        <!-- 1. Top Capsule: Theme Switcher -->
+        <!-- 1. Top Capsule: Theme Switcher (temporarily disabled)
         <div class="sidebar-capsule capsule-theme">
           <button
             class="sidebar-pill-btn"
@@ -160,6 +160,7 @@ const getTabIcon = (id) => {
             <span class="sidebar-tooltip">Mode Gelap</span>
           </button>
         </div>
+        -->
 
         <!-- 2. Middle Capsule: Navigation Icons (5 tabs sesuai sebelumnya) -->
         <div class="sidebar-capsule capsule-nav">
@@ -204,6 +205,7 @@ const getTabIcon = (id) => {
       <div class="dash-main-wrapper">
         <div v-if="isLoggedIn" class="mobile-dash-utils">
           <div class="mobile-util-group">
+            <!-- Theme toggle temporarily disabled
             <button
               type="button"
               class="mobile-util-btn"
@@ -213,6 +215,7 @@ const getTabIcon = (id) => {
               <i :class="isLightMode ? 'fa-solid fa-moon' : 'fa-solid fa-sun'"></i>
               <span>{{ isLightMode ? 'Gelap' : 'Terang' }}</span>
             </button>
+            -->
             <button
               type="button"
               class="mobile-util-btn"
