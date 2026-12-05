@@ -5,10 +5,13 @@
     <div v-else-if="currentEvent && !isEventUpcoming" class="weekly-active-container">
       <div class="weekly-header">
         <h2>Tantangan <span class="gradient-text">Mingguan</span></h2>
-        <p>
-          {{ currentEvent.description || 'Tantangan penentu posisi Top 1 dan Top 2 bulanan di papan Top Crafterz.' }}
-          <router-link to="/faq" style="color: #38bdf8; font-weight: 600; text-decoration: none;">Lihat ketentuan hadiah di FAQ &rarr;</router-link>
-        </p>
+        <div class="weekly-header-desc">
+          <div
+            class="weekly-desc-html"
+            v-html="currentEvent.description || '<p>Tantangan penentu posisi Top 1 dan Top 2 bulanan di papan Top Crafterz.</p>'"
+          ></div>
+          <router-link to="/faq" class="weekly-faq-link">Lihat ketentuan hadiah di FAQ &rarr;</router-link>
+        </div>
 
         <!-- VISUAL REWARD SHOWCASE -->
         <div class="reward-showcase-weekly">
@@ -20,7 +23,7 @@
             <div class="reward-details">
               <span class="reward-subtitle"><i class="fa-solid fa-star"></i> WEEKLY GRAND PRIZE</span>
               <h3 class="reward-title">{{ formattedPrize }}</h3>
-              <p class="reward-desc">Selesaikan semua tantangan minggu ini dan klaim uang tunai langsung ke rekening atau e-Wallet Anda!</p>
+              <p class="reward-desc">Tuntaskan semua stage minggu ini untuk mengunci posisi Top 1 &amp; Top 2 bulanan pada leaderboard Top Crafterz!</p>
             </div>
           </div>
         </div>
@@ -35,7 +38,7 @@
           </div>
           <p class="deadline">
             <i class="fa-regular fa-calendar-xmark"></i> 
-            Berakhir: {{ new Date(currentEvent.end_date).toLocaleDateString('id-ID') }}
+            Berakhir: {{ new Date(currentEvent.end_date).toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) }} WIB
           </p>
         </div>
         
@@ -71,7 +74,7 @@
                 {{ task.status === 'completed' ? 'Selesai' : (task.status === 'active' ? 'Aktif' : 'Terkunci') }}
               </div>
               <h4>{{ index + 1 }}. {{ task.title }}</h4>
-              <p>{{ task.description }}</p>
+              <div class="q-desc" v-html="task.description"></div>
               <div class="q-footer">
                 <span class="diff" :class="task.difficulty === 'hard' ? 'hard' : 'medium'">
                   {{ task.difficulty === 'hard' ? 'Sulit' : 'Sedang' }}
@@ -208,7 +211,7 @@ const fetchWeeklyData = async () => {
         return {
           id: ch.id,
           title: ch.lesson?.title || ch.custom_task || `Tantangan ${index + 1}`,
-          description: ch.lesson?.explanation || ch.custom_task || 'Selesaikan tantangan ini.',
+          description: ch.custom_task || ch.lesson?.explanation || 'Selesaikan tantangan ini.',
           difficulty: ch.lesson?.difficulty || 'medium',
           status: status
         };
