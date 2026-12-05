@@ -51,6 +51,7 @@ import ChallengeModul from "../components/challenges/tabs/ChallengeModul.vue";
 import ChallengeDaily from "../components/challenges/tabs/ChallengeDaily.vue";
 import ChallengeWeekly from "../components/challenges/tabs/ChallengeWeekly.vue";
 import ChallengeAnnual from "../components/challenges/tabs/ChallengeAnnual.vue";
+import ChallengeTopCrafterz from "../components/challenges/tabs/ChallengeTopCrafterz.vue";
 
 import { useLearningPaths } from "../composables/useLearningPaths";
 
@@ -66,6 +67,7 @@ const tabs = [
   { id: 'harian', label: 'Harian', icon: 'fa-solid fa-bolt' },
   { id: 'mingguan', label: 'Mingguan', icon: 'fa-solid fa-calendar-week' },
   { id: 'tahunan', label: 'Tahunan', icon: 'fa-solid fa-trophy' },
+  { id: 'top-crafterz', label: 'Top Crafterz', icon: 'fa-solid fa-crown' },
 ];
 
 const activeTab = ref(route.query.tab || 'modul');
@@ -86,6 +88,7 @@ const currentTabComponent = computed(() => {
     case 'harian': return ChallengeDaily;
     case 'mingguan': return ChallengeWeekly;
     case 'tahunan': return ChallengeAnnual;
+    case 'top-crafterz': return ChallengeTopCrafterz;
     case 'modul':
     default: return ChallengeModul;
   }

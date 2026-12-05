@@ -5,7 +5,6 @@
     <div v-else-if="currentEvent && !isEventUpcoming" class="annual-active-container">
       <div class="annual-banner">
         <div class="banner-content">
-          <span class="tag-pro"><i class="fa-solid fa-crown"></i> Mega Project 2026</span>
           <h2>{{ currentEvent.title }}</h2>
           <p v-html="currentEvent.description || currentEvent.description_html"></p>
           

@@ -27,6 +27,11 @@ export const EventService = {
     return api.get('/events/daily/leaderboard');
   },
 
+  // Klasemen Akumulasi Top Crafterz (Daily + Weekly + Annual)
+  getTopCrafterz(period = 'all') {
+    return api.get('/events/top-crafterz', { params: { period } });
+  },
+
   // Submit Tantangan Harian (SPEEDRUN ANTI-CHEAT)
   submitDaily(eventId, isSuccess, durationSec = null, codeContent = null) {
     return api.post(`/events/${eventId}/submit-speedrun`, {
