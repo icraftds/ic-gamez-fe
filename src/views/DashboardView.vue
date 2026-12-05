@@ -139,7 +139,9 @@ const getTabIcon = (id) => {
     <div class="dash-layout">
       <!-- Floating Modular Sidebar (Matching Image 2) -->
       <aside class="dash-floating-sidebar">
-        <!-- 1. Top Capsule: Theme Switcher (temporarily disabled)
+        <!-- 1. Top Capsule Spacer: preserves vertical centering of capsule-nav while theme toggle is disabled -->
+        <div class="capsule-theme-spacer" aria-hidden="true"></div>
+        <!--
         <div class="sidebar-capsule capsule-theme">
           <button
             class="sidebar-pill-btn"
@@ -345,6 +347,13 @@ body:not(.light-mode) .sidebar-capsule {
 .capsule-theme {
   padding: 6px;
   gap: 4px;
+}
+
+.capsule-theme-spacer {
+  width: 52px;
+  height: 94px;
+  flex-shrink: 0;
+  pointer-events: none;
 }
 
 /* 2. Nav Icons Capsule */
