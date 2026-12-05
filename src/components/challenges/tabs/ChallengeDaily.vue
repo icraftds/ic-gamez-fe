@@ -1,16 +1,15 @@
 <template>
   <div class="challenge-daily">
     <div class="daily-header">
-      <div class="prize-badge">
-        <i class="fa-solid fa-crown"></i>
-        <span>Akun Pro Gratis</span>
-      </div>
       <h2>Tantangan Harian <span class="gradient-text">Speedrun</span></h2>
-      <p>Selesaikan tantangan kode harian. Pemenang yang paling rajin dan tercepat dalam satu minggu akan mendapatkan 1 Akun Pro Gratis (Terbuka untuk semua user)!</p>
+      <p>
+        Selesaikan tantangan kode harian secepat mungkin untuk mengumpulkan akumulasi peringkat di Top Crafterz.
+        <router-link to="/faq" style="color: #38bdf8; font-weight: 600; text-decoration: none;">Lihat ketentuan hadiah di FAQ &rarr;</router-link>
+      </p>
       
       <div class="countdown">
-        <span>Berakhir Dalam:</span>
-        <div class="timer">
+        <span>{{ isCooldownPhase ? 'Tantangan Berikutnya Dimulai Dalam:' : 'Berakhir Dalam:' }}</span>
+        <div class="timer" :class="{ 'is-cooldown': isCooldownPhase }">
           <div class="time-box">{{ hours }}<small>JAM</small></div>
           <div class="time-box">{{ minutes }}<small>MENIT</small></div>
           <div class="time-box">{{ seconds }}<small>DETIK</small></div>
@@ -20,6 +19,25 @@
 
     <div class="daily-content">
       <TerminalLoader v-if="isLoadingEvent" label="tantangan hari ini" />
+
+      <div v-else-if="isCooldownPhase" class="daily-cooldown-card card-glass">
+        <div class="cooldown-orb" aria-hidden="true">
+          <i class="fa-solid fa-hourglass-half"></i>
+        </div>
+        <h3>Waktu Tantangan Hari Ini Telah Berakhir</h3>
+        <p class="cooldown-subtitle">
+          Tantangan harian aktif setiap hari pukul <strong>07:00 – 21:00 WIB</strong>.
+          <span v-if="upcomingEvent?.title">
+            Bersiap untuk tantangan berikutnya: <strong style="color: #38bdf8;">{{ upcomingEvent.title }}</strong>.
+          </span>
+          <span v-else>
+            Siapkan dirimu, tantangan berikutnya akan dibuka otomatis pada pukul 07:00 WIB.
+          </span>
+        </p>
+        <div class="cooldown-mini-timer">
+          <span>{{ hours }}</span> : <span>{{ minutes }}</span> : <span>{{ seconds }}</span>
+        </div>
+      </div>
 
       <div v-else class="challenge-info card-glass">
         <h3><i class="fa-solid fa-code"></i> {{ currentEvent?.title }}</h3>
@@ -107,7 +125,9 @@ let timerInterval = null;
 // API States
 const leaderboard = ref([]);
 const currentEvent = ref(null);
+const upcomingEvent = ref(null);
 const isLoadingEvent = ref(true);
+const isCooldownPhase = ref(false);
 
 // Computed properties untuk tags dan difficulty
 const getTags = (event) => {
@@ -173,17 +193,24 @@ const fetchActiveChallenge = async () => {
     const res = await api.get('/events/daily/active');
     if (res.data && res.data.event) {
       currentEvent.value = res.data.event;
+      upcomingEvent.value = null;
       userStatus.value = res.data.user_status;
+      isCooldownPhase.value = false;
     } else {
+      currentEvent.value = null;
+      upcomingEvent.value = res.data?.upcoming_event || null;
+      isCooldownPhase.value = true;
       setUnavailableDailyFallback();
     }
   } catch (error) {
     if (error?.response?.status !== 404) {
       console.error('Failed to load active challenge', error);
     }
+    isCooldownPhase.value = true;
     setUnavailableDailyFallback();
   } finally {
     isLoadingEvent.value = false;
+    updateTimer();
   }
 };
 
@@ -252,22 +279,45 @@ const cancelStart = () => {
   showConfirmModal.value = false;
 };
 
+const getNextSevenAm = (fromDate) => {
+  const next = new Date(fromDate);
+  if (next.getHours() >= 7) {
+    next.setDate(next.getDate() + 1);
+  }
+  next.setHours(7, 0, 0, 0);
+  return next;
+};
+
 const updateTimer = () => {
   const now = new Date();
-  const endOfDay = new Date();
-  endOfDay.setHours(23, 59, 59, 999);
-  
-  const diff = endOfDay - now;
-  
-  if (diff > 0) {
-    const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
-    const m = Math.floor((diff / 1000 / 60) % 60);
-    const s = Math.floor((diff / 1000) % 60);
-    
-    hours.value = h.toString().padStart(2, '0');
-    minutes.value = m.toString().padStart(2, '0');
-    seconds.value = s.toString().padStart(2, '0');
+  let target = null;
+
+  if (!isCooldownPhase.value && currentEvent.value?.end_date) {
+    const endDt = new Date(currentEvent.value.end_date);
+    if (endDt > now) {
+      target = endDt;
+    } else {
+      isCooldownPhase.value = true;
+    }
   }
+
+  if (isCooldownPhase.value || !target) {
+    if (upcomingEvent.value?.start_date) {
+      const startDt = new Date(upcomingEvent.value.start_date);
+      target = startDt > now ? startDt : getNextSevenAm(now);
+    } else {
+      target = getNextSevenAm(now);
+    }
+  }
+
+  const diff = Math.max(0, target - now);
+  const totalHours = Math.floor(diff / (1000 * 60 * 60));
+  const m = Math.floor((diff / 1000 / 60) % 60);
+  const s = Math.floor((diff / 1000) % 60);
+
+  hours.value = totalHours.toString().padStart(2, '0');
+  minutes.value = m.toString().padStart(2, '0');
+  seconds.value = s.toString().padStart(2, '0');
 };
 
 onMounted(() => {
@@ -283,5 +333,70 @@ onUnmounted(() => {
 </script>
 
 <style scoped src="../../../assets/css/components/challenges/ChallengeDaily.css"></style>
+<style scoped>
+.daily-cooldown-card {
+  text-align: center;
+  padding: 40px 24px;
+  border-radius: 16px;
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  background: rgba(15, 23, 42, 0.78);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.cooldown-orb {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  color: #38bdf8;
+  font-size: 1.6rem;
+  animation: cooldown-pulse 2s ease-in-out infinite;
+}
+
+.daily-cooldown-card h3 {
+  margin: 0;
+  font-size: 1.3rem;
+  color: #f8fafc;
+}
+
+.cooldown-subtitle {
+  margin: 0;
+  max-width: 520px;
+  color: #94a3b8;
+  line-height: 1.6;
+  font-size: 0.92rem;
+}
+
+.cooldown-mini-timer {
+  margin-top: 6px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #38bdf8;
+  letter-spacing: 0.06em;
+  padding: 8px 18px;
+  border-radius: 12px;
+  background: rgba(2, 6, 23, 0.65);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+}
+
+@keyframes cooldown-pulse {
+  0%, 100% {
+    transform: translateY(0) scale(1);
+    box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.25);
+  }
+  50% {
+    transform: translateY(-4px) scale(1.04);
+    box-shadow: 0 0 24px 4px rgba(56, 189, 248, 0.22);
+  }
+}
+</style>
 
 <style scoped src="../../../assets/css/components/challenges/tabs/ChallengeDaily.css"></style>

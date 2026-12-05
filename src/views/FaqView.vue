@@ -695,6 +695,42 @@ const faqs = [
       <p>Kamu dapat mengganti nama lengkap, username kustom, foto avatar, tautan portofolio GitHub/LinkedIn, dan memperbarui kata sandi akun secara aman.</p>
     `,
     tip: 'Gunakan kombinasi minimal 8 karakter dengan huruf kapital dan angka untuk menjamin proteksi akun maksimal.'
+  },
+  {
+    id: 14,
+    category: 'gamification',
+    categoryLabel: 'Gamifikasi & Tantangan',
+    tint: '#38bdf8',
+    icon: 'fa-solid fa-crown',
+    question: 'Bagaimana sistem hadiah Daily Challenge, Weekly Challenge, dan Leaderboard Top Crafterz?',
+    answerHtml: `
+      <p>Seluruh tantangan yang kamu selesaikan (Senin–Minggu) otomatis diakumulasikan ke leaderboard <strong>Top Crafterz</strong> berdasarkan <em>jumlah tantangan lolos terbanyak</em> lalu <em>total waktu tercepat</em>.</p>
+
+      <p><strong>1. Hadiah Daily Challenge (Untuk Urutan 1, 2, dan 3):</strong></p>
+      <ul>
+        <li><strong>Akun Pro Gratis:</strong> Membuka akses penuh fitur Pro (<em>Unlimited Energy</em>, seluruh alur belajar, &amp; tantangan premium).</li>
+        <li><strong>Kupon Diskon:</strong> Kode voucher potongan harga yang dapat digunakan saat checkout Paket <em>Pro</em> atau <em>Expert</em> di halaman <code>/pricing</code>.</li>
+        <li><strong>10.000 iCoinZ:</strong> Koin reward di iC Wallet yang bisa dibelanjakan di <em>GameZ Shop</em> untuk membeli <em>Energy Refill</em> maupun <em>Avatar Border</em> eksklusif.</li>
+      </ul>
+
+      <p><strong>Cara Klaim Hadiah Akun Pro (Proses Manual Admin):</strong></p>
+      <ul>
+        <li>Pastikan namamu tercatat pada urutan pemenang Daily Challenge hari tersebut.</li>
+        <li>Upload <strong>Instagram Story</strong> (screenshot hasil kemenangan/peringkatmu) dan tag akun resmi <em>iC GameZ / iCraft</em>.</li>
+        <li>Kirim bukti IG Story beserta email akunmu ke Admin melalui halaman <code>/hubungi-kami</code> untuk aktivasi Akun Pro secara manual.</li>
+      </ul>
+
+      <p><strong>2. Hadiah Utama Berupa Uang (Khusus Top 1 Bulanan):</strong></p>
+      <ul>
+        <li>Hadiah uang tunai hanya diberikan kepada peserta yang berhasil menjadi <strong>Top 1 akumulasi selama bulan tersebut</strong> di papan <strong>Top Crafterz</strong> (maksimal 2x periode hadiah utama dalam sebulan).</li>
+      </ul>
+
+      <p><strong>3. Peran Weekly Challenge:</strong></p>
+      <ul>
+        <li><strong>Weekly Challenge</strong> (durasi aktif 3 hari dengan jeda 1 hari) menjadi <strong>penentu utama</strong> apakah peserta berhasil mengunci posisi <strong>Top 1 dan Top 2</strong> pada akhir periode bulan tersebut.</li>
+      </ul>
+    `,
+    tip: 'Rutin selesaikan Daily Challenge (07:00–21:00 WIB) untuk menjaga akumulasi, lalu maksimalkan Weekly Challenge agar posisi Top 1 atau Top 2 kamu tidak tergeser.'
   }
 ]
 

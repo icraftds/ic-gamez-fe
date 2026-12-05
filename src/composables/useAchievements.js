@@ -21,7 +21,7 @@ export function buildMedals(profile, stats) {
     const lvlCount = profile?.level || 1
     const friendCount = profile?.friends_count || 0
 
-    return [
+    const rawMedals = [
       // Dasar Pemrograman Medals
       { id: 'dp-1', category: 'dasar-pemrograman', iconType: 'logic', tierId: 1, name: 'Langkah Pertama', description: 'Tantangan Dasar Pemrograman pertamamu beres!', target: 1, current: Math.min(dpCount, 1), earned: dpCount >= 1 },
       { id: 'dp-2', category: 'dasar-pemrograman', iconType: 'logic', tierId: 2, name: 'Mulai Paham Logika', description: '5 tantangan selesai. Logika komputermu makin terasah.', target: 5, current: Math.min(dpCount, 5), earned: dpCount >= 5 },
@@ -94,6 +94,73 @@ export function buildMedals(profile, stats) {
       { id: 'fr-6', category: 'pertemanan', iconType: 'friend', tierId: 6, name: 'Ikon Komunitas', description: 'Punya 90 teman. Kamu adalah sosok ikonik di sini.', target: 90, current: Math.min(friendCount, 90), earned: friendCount >= 90 },
       { id: 'fr-7', category: 'pertemanan', iconType: 'friend', tierId: 7, name: 'Sultan Pertemanan', description: 'Punya 125 teman. Legenda sejati dalam bersosialisasi.', target: 125, current: Math.min(friendCount, 125), earned: friendCount >= 125 },
     ]
+
+    const CATEGORY_UNLOCK_META = {
+      'dasar-pemrograman': {
+        unit: 'tantangan Dasar Pemrograman',
+        route: '/learning/dasar-pemrograman',
+        cta: 'Buka Dasar Pemrograman'
+      },
+      'frontend-web': {
+        unit: 'tantangan Frontend Web',
+        route: '/learning/frontend-web',
+        cta: 'Buka Frontend Web'
+      },
+      'database-sql': {
+        unit: 'tantangan Database & SQL',
+        route: '/learning/database-sql',
+        cta: 'Buka Database & SQL'
+      },
+      'javascript-pemula': {
+        unit: 'tantangan JavaScript Pemula',
+        route: '/learning/javascript-pemula',
+        cta: 'Buka JavaScript Pemula'
+      },
+      'backend-development': {
+        unit: 'tantangan Backend Development',
+        route: '/learning/backend-development',
+        cta: 'Buka Backend Dev'
+      },
+      streak: {
+        unit: 'hari streak belajar berturut-turut',
+        route: '/learning',
+        cta: 'Lanjutkan Belajar'
+      },
+      level: {
+        unit: 'Level akun (kumpulkan XP dari materi & kuis)',
+        route: '/learning',
+        cta: 'Kumpulkan XP'
+      },
+      pertemanan: {
+        unit: 'teman terhubung di komunitas GameZ',
+        route: '/dashboard',
+        cta: 'Cari Teman'
+      }
+    }
+
+    return rawMedals.map((medal) => {
+      const meta = CATEGORY_UNLOCK_META[medal.category] || {
+        unit: 'tantangan',
+        route: '/learning',
+        cta: 'Mulai Belajar'
+      }
+      const remaining = Math.max(0, medal.target - medal.current)
+      const requirement = medal.category === 'level'
+        ? `Capai Level ${medal.target} dengan mengumpulkan XP dari materi, kuis, dan tantangan.`
+        : medal.category === 'streak'
+          ? `Belajar dan selesaikan aktivitas minimal ${medal.target} hari berturut-turut tanpa putus.`
+          : medal.category === 'pertemanan'
+            ? `Tambahkan dan terima minimal ${medal.target} teman di komunitas GameZ.`
+            : `Selesaikan ${medal.target} ${meta.unit}.`
+
+      return {
+        ...medal,
+        remaining,
+        requirement,
+        actionRoute: meta.route,
+        actionLabel: meta.cta
+      }
+    })
 }
 
 export const TROPHY_CATALOG = [
@@ -183,7 +250,10 @@ export function buildTrophies(userTrophies = []) {
       count: 0,
       awarded_at: null,
       awardedAtTime: 0,
-      awardedList: []
+      awardedList: [],
+      requirement: `Raih posisi juara pada Event Harian, Mingguan, atau Tahunan untuk membuka piala Tier ${t.tier} (${t.name}).`,
+      actionRoute: '/challenges',
+      actionLabel: 'Lihat Arena & Event'
     }))
 
   return [...earnedList, ...unearnedList]

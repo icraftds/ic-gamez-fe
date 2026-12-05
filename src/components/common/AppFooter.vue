@@ -5,8 +5,8 @@
         <!-- Column 1: Brand & Description -->
         <div class="footer-col brand-col">
           <div class="footer-logo">
-            <img src="/images/logo-gamez-dark.webp" alt="iC GameZ" class="footer-logo-img logo-dark" />
-            <img src="/images/logo-gamez-light.webp" alt="iC GameZ" class="footer-logo-img logo-light" />
+            <img src="/images/logo-gamez-dark.webp" alt="iC GameZ" width="832" height="200" class="footer-logo-img logo-dark" />
+            <img src="/images/logo-gamez-light.webp" alt="iC GameZ" width="735" height="200" class="footer-logo-img logo-light" />
           </div>
           <p class="footer-desc">
             Platform gamifikasi edukasi coding dan pemrograman. iC GameZ Level up Your Skill !!
@@ -56,7 +56,7 @@
       <!-- Bottom Bar -->
       <div class="footer-bottom">
         <div class="copyright">
-          &copy; {{ new Date().getFullYear() }} iC GameZ &middot; PT. Nirmala Kreasi Bersama. All rights reserved.
+          &copy; 2026 IC GameZ - iCraft Digital Service. All rights reserved.
         </div>
         <div class="made-with">
           Made with <i class="fa-solid fa-heart text-danger"></i> in Indonesia

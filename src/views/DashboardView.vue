@@ -30,7 +30,7 @@ const setThemeMode = (light) => {
 import { onUnmounted } from 'vue'
 const { fetchPaths, isLoading: isPathsLoading } = useLearningPaths()
 const { fetchStats } = useDashboardStats()
-const isDataFetching = computed(() => isPathsLoading.value || isUserLoading.value)
+const isDataFetching = computed(() => isUserLoading.value && !userProfile.value?.id)
 const route = useRoute()
 const router = useRouter()
 
@@ -139,7 +139,9 @@ const getTabIcon = (id) => {
     <div class="dash-layout">
       <!-- Floating Modular Sidebar (Matching Image 2) -->
       <aside class="dash-floating-sidebar">
-        <!-- 1. Top Capsule: Theme Switcher -->
+        <!-- 1. Top Capsule Spacer: preserves vertical centering of capsule-nav while theme toggle is disabled -->
+        <div class="capsule-theme-spacer" aria-hidden="true"></div>
+        <!--
         <div class="sidebar-capsule capsule-theme">
           <button
             class="sidebar-pill-btn"
@@ -160,6 +162,7 @@ const getTabIcon = (id) => {
             <span class="sidebar-tooltip">Mode Gelap</span>
           </button>
         </div>
+        -->
 
         <!-- 2. Middle Capsule: Navigation Icons (5 tabs sesuai sebelumnya) -->
         <div class="sidebar-capsule capsule-nav">
@@ -204,6 +207,7 @@ const getTabIcon = (id) => {
       <div class="dash-main-wrapper">
         <div v-if="isLoggedIn" class="mobile-dash-utils">
           <div class="mobile-util-group">
+            <!-- Theme toggle temporarily disabled
             <button
               type="button"
               class="mobile-util-btn"
@@ -213,6 +217,7 @@ const getTabIcon = (id) => {
               <i :class="isLightMode ? 'fa-solid fa-moon' : 'fa-solid fa-sun'"></i>
               <span>{{ isLightMode ? 'Gelap' : 'Terang' }}</span>
             </button>
+            -->
             <button
               type="button"
               class="mobile-util-btn"
@@ -344,6 +349,13 @@ body:not(.light-mode) .sidebar-capsule {
   gap: 4px;
 }
 
+.capsule-theme-spacer {
+  width: 52px;
+  height: 36px;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
 /* 2. Nav Icons Capsule */
 .capsule-nav {
   padding: 12px 6px;
@@ -352,6 +364,7 @@ body:not(.light-mode) .sidebar-capsule {
 
 /* 3. Bottom Capsule */
 .capsule-bottom {
+  margin-top: auto;
   padding: 8px 6px;
   gap: 8px;
 }

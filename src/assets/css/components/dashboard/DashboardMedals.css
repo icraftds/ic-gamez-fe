@@ -206,7 +206,9 @@
   align-items: center;
   text-align: center;
   position: relative;
-  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  content-visibility: auto;
+  contain-intrinsic-size: 220px 300px;
+  transition: transform 0.22s ease, border-color 0.22s ease, opacity 0.22s ease, background-color 0.22s ease;
 }
 
 .trophy-card {
@@ -250,12 +252,58 @@
 }
 
 .badge-card.is-locked {
-  opacity: 0.6;
-  filter: grayscale(80%);
+  opacity: 0.72;
+  filter: grayscale(70%);
 }
-.badge-card.is-locked:hover {
-  filter: grayscale(40%);
-  opacity: 0.9;
+.badge-card.is-locked:hover,
+.badge-card.is-locked:focus-visible {
+  filter: grayscale(20%);
+  opacity: 1;
+  border-color: rgba(56, 189, 248, 0.45);
+  outline: none;
+}
+
+.locked-hover-hint {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #38bdf8;
+  background: rgba(15, 23, 42, 0.88);
+  border: 1px solid rgba(56, 189, 248, 0.38);
+  opacity: 0;
+  transform: translateY(-3px);
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.badge-card.is-locked:hover .locked-hover-hint,
+.badge-card.is-locked:focus-visible .locked-hover-hint {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.locked-progress-track {
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.18);
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+
+.locked-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #38bdf8, #22d3ee);
+  transition: width 0.35s ease;
 }
 
 .badge-icon-container {
@@ -320,10 +368,6 @@
   object-fit: contain;
 }
 
-.badge-card.is-earned .badge-hexagon {
-  /* No additional border needed since SVG handles its own glow */
-}
-
 .badge-mini-progress {
   position: absolute;
   bottom: -5px;
@@ -377,9 +421,211 @@
 }
 
 .status-locked {
-  background: rgba(100, 116, 139, 0.1);
-  color: #64748b;
-  border: 1px solid rgba(100, 116, 139, 0.2);
+  background: rgba(100, 116, 139, 0.12);
+  color: #94a3b8;
+  border: 1px solid rgba(100, 116, 139, 0.25);
+  transition: color 0.18s ease, border-color 0.18s ease;
+}
+
+.badge-card.is-locked:hover .status-locked {
+  color: #38bdf8;
+  border-color: rgba(56, 189, 248, 0.45);
+}
+
+/* Locked Achievement Guide Modal */
+.locked-guide-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(2, 6, 23, 0.78);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.locked-guide-modal {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  background: #0f172a;
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  border-radius: 20px;
+  padding: 28px 24px 24px;
+  text-align: center;
+  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.55);
+}
+
+:global(body.light-mode) .locked-guide-modal {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.12);
+}
+
+.locked-guide-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  background: transparent;
+  color: var(--text-sub-hex);
+  cursor: pointer;
+}
+
+.locked-guide-close:hover {
+  color: var(--text-light);
+  border-color: #38bdf8;
+}
+
+.locked-guide-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(100, 116, 139, 0.16);
+  color: #94a3b8;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  margin-bottom: 14px;
+}
+
+.locked-guide-visual {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.locked-guide-medal-svg {
+  width: 112px;
+  height: 112px;
+}
+
+.locked-guide-title {
+  margin: 0 0 6px;
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--text-light);
+}
+
+.locked-guide-desc {
+  margin: 0 0 18px;
+  font-size: 0.86rem;
+  color: var(--text-sub-hex);
+  line-height: 1.5;
+}
+
+.locked-guide-progress-box {
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  margin-bottom: 14px;
+}
+
+:global(body.light-mode) .locked-guide-progress-box {
+  background: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.08);
+}
+
+.progress-label-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  color: var(--text-sub-hex);
+  margin-bottom: 7px;
+}
+
+.progress-label-row strong {
+  color: #38bdf8;
+}
+
+.locked-guide-bar {
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.2);
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+
+.locked-guide-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #38bdf8, #22d3ee);
+}
+
+.progress-remaining-note {
+  font-size: 0.76rem;
+  color: var(--text-sub-hex);
+}
+
+.locked-guide-requirement {
+  text-align: left;
+  padding: 13px 14px;
+  border-radius: 12px;
+  background: rgba(56, 189, 248, 0.08);
+  border: 1px solid rgba(56, 189, 248, 0.22);
+  margin-bottom: 20px;
+}
+
+.req-heading {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.76rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #38bdf8;
+  margin-bottom: 5px;
+}
+
+.locked-guide-requirement p {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-light);
+  line-height: 1.5;
+}
+
+.locked-guide-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.btn-guide-secondary {
+  flex: 1;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  background: transparent;
+  color: var(--text-sub-hex);
+  font-weight: 700;
+  font-size: 0.86rem;
+  cursor: pointer;
+}
+
+.btn-guide-primary {
+  flex: 1.5;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: none;
+  background: linear-gradient(135deg, #0ea5e9, #0284c7);
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 0.86rem;
+  cursor: pointer;
 }
 
 /* Certificate Section */

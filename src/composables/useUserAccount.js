@@ -19,6 +19,20 @@ export function sanitizeAvatarUrl(url, name = 'User') {
 
 const authIdentity = () => ssoEnabled ? ssoState.user.value?.id ?? null : localStorage.getItem('auth_token')
 
+function readCachedDisplaySnapshot() {
+  if (typeof window === 'undefined' || globalThis.__PRERENDER__ || typeof sessionStorage === 'undefined') {
+    return null
+  }
+  try {
+    const raw = sessionStorage.getItem('ic_user_display_v1')
+    return raw ? JSON.parse(raw) : null
+  } catch {
+    return null
+  }
+}
+
+const initialDisplaySnapshot = readCachedDisplaySnapshot()
+
 const credits = ref(10)
 const coinz = ref(null)
 const walletStatus = ref('unavailable')
@@ -27,13 +41,13 @@ let userRequest = null
 let walletRequest = null
 let initializeRequest = null
 let initializedToken = null
-const isPremiumUser = ref(false)
+const isPremiumUser = ref(Boolean(initialDisplaySnapshot?.isPremiumUser))
 const maxCredits = computed(() => {
   if (currentPlan.value === 'expert' || currentPlan.value === 'lifetime') return 25
   if (currentPlan.value === 'pro') return 20
   return 10
 })
-const currentPlan = ref('free')
+const currentPlan = ref(initialDisplaySnapshot?.currentPlan || 'free')
 const subscriptionInfo = ref(null)
 const proQuota = ref({ total_quota: 0, used_quota: 0, remaining_quota: 0, selected_path_ids: [] })
 const unlockedPathIds = ref([])
@@ -47,7 +61,7 @@ const systemConfig = ref({
   pro_max_selectable_modules: 12
 })
 let configRequest = null
-const isLoggedIn = ref(!!authIdentity())
+const isLoggedIn = ref(!!authIdentity() || Boolean(initialDisplaySnapshot?.name))
 const isLoading = ref(false)
 // Prerendered HTML must show page content, not the session loader
 // (globalThis.__PRERENDER__ is set by server/seo/prerender.mjs before the app loads).
@@ -56,7 +70,7 @@ const isAuthLoading = ref(false)
 export const isRedirectingToSso = ref(false)
 const authLoadingLabel = ref('autentikasi')
 const authLoadingText = ref('')
-const activeBorderId = ref(null)
+const activeBorderId = ref(initialDisplaySnapshot?.activeBorderId || null)
 let authLoadingStartedAt = 0
 
 if (typeof window !== 'undefined') {
@@ -65,6 +79,18 @@ if (typeof window !== 'undefined') {
       isRedirectingToSso.value = false
       stopAuthLoading(true)
     }
+  })
+  window.addEventListener('gamez-sso-user-hydrated', (event) => {
+    const hydratedUser = event?.detail?.user
+    if (hydratedUser && hydratedUser.id && hydratedUser.current_plan !== undefined) {
+      applyUserData(hydratedUser)
+      if (typeof window.dispatchEvent === 'function') {
+        window.dispatchEvent(new CustomEvent('gamez-session-loaded'))
+      }
+    }
+  })
+  window.addEventListener('gamez-session-cleared', () => {
+    clearUserAccount()
   })
 }
 
@@ -154,13 +180,14 @@ export function finishAuthLoading(minDuration = 450) {
 
 const userProfile = ref({
   id: null,
-  name: '',
+  name: initialDisplaySnapshot?.name || '',
   username: '',
   tag_id: '',
   last_username_change_at: null,
   email: '',
   phone: '',
-  avatar: '',
+  avatar: initialDisplaySnapshot?.avatar || '',
+  active_border_url: initialDisplaySnapshot?.active_border_url || null,
   level: 1,
   xp: 0,
   nextLevelXp: 100,
@@ -188,60 +215,61 @@ export function clearUserAccount() {
   } catch {}
 }
 
-export function useUserAccount() {
-  const applyUserData = (data) => {
-    if (!data) return null
-    if (userProfile.value.id !== data.id) { coinz.value = null; walletStatus.value = 'unavailable' }
-    isLoggedIn.value = true
-    userProfile.value = {
-      id: data.id,
-      name: data.name,
-      username: data.username,
-      tag_id: data.tag_id,
-      last_username_change_at: data.last_username_change_at,
-      email: data.email,
-      phone: data.phone || '',
-      avatar: sanitizeAvatarUrl(data.avatar_url, data.name),
-      level: Number(data.level) || 1,
-      xp: Number(data.xp) || 0,
-      monthlyXp: Number(data.monthly_xp) || 0,
-      totalXp: Number(data.total_xp ?? data.xp) || 0,
-      nextLevelXp: Number(data.next_level_xp) || 100,
-      streak: data.current_streak,
-      longest_streak: data.longest_streak,
-      is_admin: data.is_admin || false,
-      showcase_medals: data.showcase_medals || null,
-      friends_count: data.friends_count || 0,
-      joinDate: data.created_at ? new Date(data.created_at).toLocaleDateString() : ''
-    }
-    credits.value = data.credits
-    isPremiumUser.value = data.is_premium
-    currentPlan.value = typeof data.current_plan === 'object' && data.current_plan !== null 
-      ? data.current_plan.slug 
-      : (data.current_plan || 'free')
-    subscriptionInfo.value = data.subscription_status || null
-    proQuota.value = data.pro_quota || { total_quota: 0, used_quota: 0, remaining_quota: 0, selected_path_ids: [] }
-    unlockedPathIds.value = Array.isArray(data.unlocked_path_ids) ? data.unlocked_path_ids.map(Number) : []
-    ownedPathIds.value = Array.isArray(data.owned_path_ids) ? data.owned_path_ids.map(Number) : []
-
-    if (data.active_border_id) activeBorderId.value = data.active_border_id;
-
-    // Simpan display snapshot non-sensitif untuk instant LCP pada kunjungan berikutnya
-    try {
-      if (typeof sessionStorage !== 'undefined') {
-        sessionStorage.setItem('ic_user_display_v1', JSON.stringify({
-          name: userProfile.value.name,
-          avatar: userProfile.value.avatar,
-          currentPlan: currentPlan.value,
-          isPremiumUser: Boolean(isPremiumUser.value),
-          activeBorderId: activeBorderId.value,
-          active_border_url: data.active_border_url || null,
-        }))
-      }
-    } catch {}
-
-    return data
+export function applyUserData(data) {
+  if (!data) return null
+  if (userProfile.value.id !== data.id) { coinz.value = null; walletStatus.value = 'unavailable' }
+  isLoggedIn.value = true
+  userProfile.value = {
+    id: data.id,
+    name: data.name,
+    username: data.username,
+    tag_id: data.tag_id,
+    last_username_change_at: data.last_username_change_at,
+    email: data.email,
+    phone: data.phone || '',
+    avatar: sanitizeAvatarUrl(data.avatar_url, data.name),
+    level: Number(data.level) || 1,
+    xp: Number(data.xp) || 0,
+    monthlyXp: Number(data.monthly_xp) || 0,
+    totalXp: Number(data.total_xp ?? data.xp) || 0,
+    nextLevelXp: Number(data.next_level_xp) || 100,
+    streak: data.current_streak,
+    longest_streak: data.longest_streak,
+    is_admin: data.is_admin || false,
+    showcase_medals: data.showcase_medals || null,
+    friends_count: data.friends_count || 0,
+    joinDate: data.created_at ? new Date(data.created_at).toLocaleDateString() : ''
   }
+  credits.value = data.credits
+  isPremiumUser.value = data.is_premium
+  currentPlan.value = typeof data.current_plan === 'object' && data.current_plan !== null 
+    ? data.current_plan.slug 
+    : (data.current_plan || 'free')
+  subscriptionInfo.value = data.subscription_status || null
+  proQuota.value = data.pro_quota || { total_quota: 0, used_quota: 0, remaining_quota: 0, selected_path_ids: [] }
+  unlockedPathIds.value = Array.isArray(data.unlocked_path_ids) ? data.unlocked_path_ids.map(Number) : []
+  ownedPathIds.value = Array.isArray(data.owned_path_ids) ? data.owned_path_ids.map(Number) : []
+
+  if (data.active_border_id) activeBorderId.value = data.active_border_id;
+
+  // Simpan display snapshot non-sensitif untuk instant LCP pada kunjungan berikutnya
+  try {
+    if (typeof sessionStorage !== 'undefined') {
+      sessionStorage.setItem('ic_user_display_v1', JSON.stringify({
+        name: userProfile.value.name,
+        avatar: userProfile.value.avatar,
+        currentPlan: currentPlan.value,
+        isPremiumUser: Boolean(isPremiumUser.value),
+        activeBorderId: activeBorderId.value,
+        active_border_url: data.active_border_url || null,
+      }))
+    }
+  } catch {}
+
+  return data
+}
+
+export function useUserAccount() {
 
   /**
    * Fetch current user data from the backend
@@ -346,15 +374,16 @@ export function useUserAccount() {
         user = await fetchUser(true)
       }
       if (!user) return false
+      if (!silent) isBootstrapping.value = false
       if (!ssoEnabled) {
         await initializeWallet()
         await fetchWallet()
       } else {
         walletInitializationPending.value = ssoState.walletPending.value
         if (walletInitializationPending.value) {
-          await Promise.all([initializeWallet(), fetchWallet()])
+          Promise.all([initializeWallet(), fetchWallet()]).catch(() => {})
         } else {
-          await fetchWallet()
+          fetchWallet().catch(() => {})
         }
       }
       if (typeof window !== 'undefined') {

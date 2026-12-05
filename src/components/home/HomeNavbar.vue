@@ -4,8 +4,8 @@
       <!-- 1. Floating Logo Capsule (Left) -->
       <div class="nav-capsule nav-logo-capsule">
         <router-link to="/" class="logo-link">
-          <img src="/images/logo-gamez-light.webp" alt="IC GameZ" class="logo-text-img logo-light" />
-          <img src="/images/logo-gamez-dark.webp" alt="IC GameZ" class="logo-text-img logo-dark" />
+          <img src="/images/logo-gamez-light.webp" alt="IC GameZ" width="735" height="200" class="logo-text-img logo-light" />
+          <img src="/images/logo-gamez-dark.webp" alt="IC GameZ" width="832" height="200" class="logo-text-img logo-dark" />
         </router-link>
       </div>
 
@@ -97,7 +97,7 @@
 
             <!-- iCoinz Display -->
             <div class="nav-coinz-pill" @click="$router.push('/shop')" :aria-label="`Saldo: ${fullCoinzFormatted} iCoinZ`">
-              <img src="/images/icoinz.svg" alt="iCoinZ" class="nav-coinz-icon" />
+              <img src="/images/icoinz.svg" alt="iCoinZ" width="18" height="18" class="nav-coinz-icon" />
               <TerminalLoader v-if="isLoading" variant="inline" size="sm" />
               <span v-else class="nav-coinz-val">{{ shortCoinz }}</span>
               <span class="nav-tooltip">{{ fullCoinzFormatted }} iCoinZ</span>
@@ -112,12 +112,14 @@
 
         <template v-else>
           <!-- Guest state -->
+          <!-- Theme toggle temporarily disabled
           <div class="nav-capsule nav-actions-capsule">
             <button @click="toggleTheme" class="nav-icon-btn" :aria-label="isLightMode ? 'Beralih ke Dark Mode' : 'Beralih ke Light Mode'">
               <i :class="isLightMode ? 'fa-solid fa-moon' : 'fa-solid fa-sun'"></i>
               <span class="nav-tooltip">{{ isLightMode ? 'Mode Gelap' : 'Mode Terang' }}</span>
             </button>
           </div>
+          -->
 
           <div class="nav-capsule nav-login-capsule" @click="handleAuthClick('masuk')">
             <a :href="authHref" class="nav-login-link" @click.prevent.stop="handleAuthClick('masuk')">
@@ -130,7 +132,7 @@
       <!-- Mobile Actions (Profile + Hamburger) -->
       <div class="mobile-nav-actions">
         <div v-if="isLoggedIn" class="mobile-coinz-pill" @click="$router.push('/shop')" :title="`Saldo: ${fullCoinzFormatted} iCoinZ`">
-          <img src="/images/icoinz.svg" alt="iCoinZ" class="nav-coinz-icon" />
+          <img src="/images/icoinz.svg" alt="iCoinZ" width="18" height="18" class="nav-coinz-icon" />
           <span class="nav-coinz-val">{{ shortCoinz }}</span>
         </div>
         <UserProfileDropdown v-if="isLoggedIn" class="mobile-only-profile" />

@@ -6,15 +6,17 @@
       :path-title="path?.title ?? ''"
       :chapter-title="currentChapter?.title ?? ''"
       :lesson-title="currentLesson?.title ?? ''"
-      :previous-lesson-title="previousLessonTitle"
+      :previous-lesson-title="isChallengeMode ? '' : previousLessonTitle"
       :active-step="activeStep"
       :lesson="currentLesson"
-      @back="route.query.mode === 'challenge' ? router.push('/challenges') : router.push({ path: `/learning/${path?.slug || pathId}`, query: { chapter: currentChapter?.slug || currentChapter?.id } })"
+      :is-challenge="isChallengeMode"
+      @back="isChallengeMode ? router.push('/challenges') : router.push({ path: `/learning/${path?.slug || pathId}`, query: { chapter: currentChapter?.slug || currentChapter?.id } })"
       @prev-lesson="goToPrevLesson"
     />
 
     <div class="workspace-body">
       <WorkspaceSidebar
+        v-if="!isChallengeMode"
         v-model:is-collapsed="sidebarCollapsed"
         :path-title="path?.title ?? ''"
         :path-icon="path?.icon ?? ''"
@@ -29,10 +31,19 @@
 
       <main class="workspace-main">
         <transition name="fade-slide" mode="out-in">
+          <!-- Loading State (tahan render panel jika detail explanation/quizzes sedang dimuat) -->
+          <div
+            key="loading"
+            v-if="isChallengeMode ? (!currentLesson || (isLoading && currentLesson.practice === undefined)) : (!path?.chapters || (isLoading && (!currentLesson || currentLesson.explanation === null || currentLesson.quizzes === undefined)))"
+            class="loading-state"
+          >
+            <TerminalLoader size="lg" :label="isChallengeMode ? 'tantangan' : 'materi belajar'" />
+          </div>
+
           <!-- Step 1: Materi -->
           <TheoryPanel
             key="theory"
-            v-if="activeStep === STEP.THEORY && currentLesson"
+            v-else-if="!isChallengeMode && activeStep === STEP.THEORY && currentLesson"
             :lesson="currentLesson"
             :is-first-lesson="isFirstLesson"
             @prev="goToPrevLesson"
@@ -42,7 +53,7 @@
           <!-- Step 2: Tes / Kuis -->
           <QuizPanel
             key="quiz"
-            v-else-if="activeStep === STEP.QUIZ && currentLesson"
+            v-else-if="!isChallengeMode && activeStep === STEP.QUIZ && currentLesson"
             :lesson="currentLesson"
             :quiz="currentLesson.quizzes"
             :selected-answer="quiz.selectedAnswer.value"
@@ -72,19 +83,14 @@
             :code="runner.code.value"
             :output="runner.output.value"
             :is-last-lesson="isLastLesson"
-            :is-challenge="route.query.mode === 'challenge'"
+            :is-challenge="isChallengeMode"
             @update:code="runner.code.value = $event; runner.status.value = 'idle'"
             @run="onPracticeRun"
             @reset="onResetPractice"
             @clear-output="runner.clearOutput()"
-            @back="route.query.mode === 'challenge' ? router.push('/challenges') : (activeStep = STEP.QUIZ)"
+            @back="isChallengeMode ? router.push('/challenges') : (activeStep = STEP.QUIZ)"
             @finish="onPracticeFinish"
           />
-
-          <!-- Loading State -->
-          <div key="loading" v-else-if="isLoading || !path?.chapters" class="loading-state">
-            <TerminalLoader size="lg" label="materi belajar" />
-          </div>
 
           <!-- Fallback: lesson tidak ditemukan -->
           <div key="notfound" v-else class="not-found">
@@ -139,6 +145,7 @@ import { useQuiz } from '../composables/useQuiz'
 import { useCodeRunner } from '../composables/useCodeRunner'
 import { useUserAccount } from '../composables/useUserAccount'
 import { useScoring } from '../composables/useScoring'
+import { useChallengesStats } from '../composables/useChallengesStats'
 import api from '../services/api'
 import { checkOutputMatch } from '../utils/codeChecker'
 
@@ -164,30 +171,58 @@ const STEP_LABEL = {
 // ── Route & Data ──────────────────────────────────────────────────
 const route = useRoute()
 const router = useRouter()
-const { getPathById, getLessonById, getChapterById, fetchPathDetails, isLoading, isPreparingLesson } = useLearningPaths()
-const { isLoggedIn, isPremiumUser, hasModuleAccess } = useUserAccount()
+const { getPathById, getLessonById, getChapterById, fetchPathDetails, fetchSingleLesson, isLoading, isPreparingLesson } = useLearningPaths()
+const { isLoggedIn, isBootstrapping, isPremiumUser, hasModuleAccess } = useUserAccount()
+const { fetchChallengeStats } = useChallengesStats()
 
 const pathId = computed(() => route.params.pathId)
 const chapterId = computed(() => route.params.chapterId)
 const lessonId = computed(() => route.params.lessonId)
 
 const path = computed(() => getPathById(pathId.value))
+const isChallengeMode = computed(() =>
+  route.query.mode === 'challenge' ||
+  pathId.value === 'global-challenges' ||
+  path.value?.slug === 'global-challenges'
+)
 const canAccessCurrentPath = computed(() =>
-  route.query.mode === 'challenge' ? isPremiumUser.value : hasModuleAccess(path.value)
+  isChallengeMode.value
+    ? (pathId.value === 'global-challenges' || path.value?.slug === 'global-challenges' || isPremiumUser.value)
+    : hasModuleAccess(path.value)
 )
 const currentLesson = computed(() => getLessonById(pathId.value, chapterId.value, lessonId.value))
 const currentChapter = computed(() => getChapterById(pathId.value, chapterId.value))
 
 const isReady = ref(false)
 
+const isCurrentLessonIncomplete = () => {
+  const l = currentLesson.value
+  if (!l) return true
+  if (isChallengeMode.value) {
+    if (l.practice === undefined) return true
+    if (l.can_access === false && canAccessCurrentPath.value) return true
+    return false
+  }
+  if (l.explanation === null) return true
+  if (l.quizzes === undefined) return true
+  if (l.can_access === false && canAccessCurrentPath.value) return true
+  return false
+}
+
 onMounted(async () => {
   try {
-    // Pastikan detail (termasuk quizzes) dimuat. Endpoint index tidak me-load quizzes.
-    const hasQuizzesLoaded = path.value?.chapters?.[0]?.lessons?.[0]?.quizzes !== undefined;
-    const isChallengeMode = route.query.mode === 'challenge';
-    
-    if (!path.value || !path.value.chapters || !hasQuizzesLoaded || isChallengeMode || path.value._challengeModeOnly) {
-      await fetchPathDetails(pathId.value, false, isChallengeMode ? 'challenge' : null)
+    if (isChallengeMode.value) {
+      // Fast path: muat 1 soal tantangan saja tanpa seluruh chapter/lesson/quizzes
+      if (isCurrentLessonIncomplete()) {
+        await fetchSingleLesson(pathId.value, chapterId.value, lessonId.value, 'challenge')
+      }
+    } else {
+      // Pastikan detail (termasuk quizzes & konten lesson) dimuat. Endpoint index tidak me-load quizzes/explanation.
+      const hasQuizzesLoaded = path.value?.chapters?.[0]?.lessons?.[0]?.quizzes !== undefined;
+
+      if (!path.value || !path.value.chapters || !hasQuizzesLoaded || isCurrentLessonIncomplete() || path.value._challengeModeOnly) {
+        await fetchPathDetails(pathId.value, false, null)
+      }
     }
   } finally {
     isPreparingLesson.value = false
@@ -196,6 +231,16 @@ onMounted(async () => {
 
   // Proses pending outbox dari sesi sebelumnya (jika ada)
   scoring.processPendingFromPreviousSession()
+})
+
+watch(canAccessCurrentPath, async (canAccess) => {
+  if (canAccess && isReady.value && isCurrentLessonIncomplete()) {
+    if (isChallengeMode.value) {
+      await fetchSingleLesson(pathId.value, chapterId.value, lessonId.value, 'challenge', true)
+    } else {
+      await fetchPathDetails(pathId.value, true, null)
+    }
+  }
 })
 
 onBeforeUnmount(() => {
@@ -261,7 +306,7 @@ const showRewardToast = (xp, label, type = 'quiz', coinz = 0) => {
 }
 
 // ── Local State ───────────────────────────────────────────────────
-const activeStep = ref(STEP.THEORY)
+const activeStep = ref(isChallengeMode.value ? STEP.PRACTICE : STEP.THEORY)
 const sidebarCollapsed = ref(false)
 const showAuthModal = ref(false)
 const showPremiumModal = ref(false)
@@ -271,24 +316,35 @@ const pendingStepLabel = ref('Tes Pertanyaan')
 const initStepFromQuery = () => {
   const stepParam = route.query.step
   const lesson = currentLesson.value
+  const isDirectPracticeLesson = isChallengeMode.value || lesson?.type === 'code' || (Array.isArray(lesson?.quizzes) && lesson.quizzes.length === 0)
+
+  // Mode Tantangan: langsung ke Praktik, tanpa langkah Materi / Tes
+  if (isChallengeMode.value) {
+    if (!isLoggedIn.value && !isBootstrapping.value) {
+      requireAuth(STEP.PRACTICE)
+    }
+    activeStep.value = STEP.PRACTICE
+    return
+  }
+
   if (stepParam === 'quiz') {
-    if (!isLoggedIn.value) {
+    if (!isLoggedIn.value && !isBootstrapping.value) {
       activeStep.value = STEP.THEORY
       requireAuth(STEP.QUIZ)
       return
     }
-    if (lesson && !lesson.isCompleted) {
+    if (lesson && !lesson.isCompleted && !isChallengeMode.value) {
       activeStep.value = STEP.THEORY
       return
     }
     activeStep.value = STEP.QUIZ
-  } else if (stepParam === 'practice') {
-    if (!isLoggedIn.value) {
+  } else if (stepParam === 'practice' || isChallengeMode.value) {
+    if (!isLoggedIn.value && !isBootstrapping.value) {
       activeStep.value = STEP.THEORY
       requireAuth(STEP.PRACTICE)
       return
     }
-    if (lesson && !lesson.quizPassed) {
+    if (!isDirectPracticeLesson && lesson && !lesson.quizPassed) {
       activeStep.value = lesson.isCompleted ? STEP.QUIZ : STEP.THEORY
       return
     }
@@ -453,8 +509,15 @@ const onPracticeRun = async () => {
   if (hasError) {
     runner.status.value = 'error'
   } else {
-    // Validasi kesesuaian output
-    const isMatch = await checkOutputMatch(lessonLanguage.value, currentLesson.value?.practice, runner.output.value, runner.code.value, currentLesson.value);
+    // Validasi kesesuaian output (mode ketat untuk Challenge)
+    const isMatch = await checkOutputMatch(
+      lessonLanguage.value,
+      currentLesson.value?.practice,
+      runner.output.value,
+      runner.code.value,
+      currentLesson.value,
+      { strict: isChallengeMode.value }
+    );
     
     if (isMatch) {
       runner.status.value = 'success'
@@ -463,7 +526,7 @@ const onPracticeRun = async () => {
         if (scoring.hasBeenScored('practice', currentLesson.value.id)) return
 
         // Hanya tandai practiceDone jika BUKAN mode challenge agar alur belajar tidak terpengaruh
-        if (route.query.mode !== 'challenge') {
+        if (!isChallengeMode.value) {
           currentLesson.value.practiceDone = true
         }
 
@@ -481,14 +544,15 @@ const onPracticeRun = async () => {
         })
 
         // ② Tampilkan TOAST segera (XP & iCoinZ langsung muncul instan di Toast, 0 delay, no blocking popup!)
-        showRewardToast(xp, route.query.mode === 'challenge' ? 'Tantangan Selesai!' : 'Praktik Berhasil!', 'practice', coinz)
+        showRewardToast(xp, isChallengeMode.value ? 'Tantangan Selesai!' : 'Praktik Berhasil!', 'practice', coinz)
 
         // ③ BACKGROUND SYNC: Kirim ke server dengan delay 3 detik
         const extraData = {
           saved_code: runner.code.value,
           code: runner.code.value
         }
-        if (route.query.mode) extraData.mode = route.query.mode
+        if (isChallengeMode.value) extraData.mode = 'challenge'
+        else if (route.query.mode) extraData.mode = route.query.mode
 
         scoring.enqueueSyncToServer('practice', currentLesson.value.id, extraData, xp, coinz)
       }
@@ -501,18 +565,30 @@ const onPracticeRun = async () => {
 
 /** Selesai & Lanjut dari practice. */
 const onPracticeFinish = async () => {
-  if (route.query.mode === 'challenge') {
+  if (isChallengeMode.value) {
     // 1. Catat tantangan selesai ke localStorage agar langsung terupdate di sisi client
     try {
       const completed = JSON.parse(localStorage.getItem('completed_challenges') || '[]')
-      if (currentLesson.value?.id && !completed.includes(currentLesson.value.id)) {
-        completed.push(currentLesson.value.id)
+      const idNum = Number(currentLesson.value?.id)
+      const idStr = String(currentLesson.value?.id || '')
+      if (idStr && !completed.map(String).includes(idStr)) {
+        completed.push(Number.isFinite(idNum) ? idNum : idStr)
         localStorage.setItem('completed_challenges', JSON.stringify(completed))
       }
+      sessionStorage.removeItem('ic_challenges_page1_cache_v1')
     } catch (e) {}
 
-    // 2. Segera flush outbox ke backend
+    // 2. Segera flush outbox dan pastikan status challenge_completed tersimpan di backend
     await scoring.flushOutboxNow().catch(() => {})
+    if (currentLesson.value?.id) {
+      await api.post('/progress/practice-complete', {
+        lesson_id: currentLesson.value.id,
+        mode: 'challenge',
+        code: runner.code.value,
+        saved_code: runner.code.value
+      }).catch(() => {})
+    }
+    await fetchChallengeStats(true).catch(() => {})
 
     // 3. Kembali ke halaman tantangan
     router.push('/challenges')

@@ -5,7 +5,10 @@
     <div v-else-if="currentEvent && !isEventUpcoming" class="weekly-active-container">
       <div class="weekly-header">
         <h2>Tantangan <span class="gradient-text">Mingguan</span></h2>
-        <p>{{ currentEvent.description || 'Tantangan eksklusif dari CTO Icraft khusus untuk member Pro. Selesaikan studi kasus minggu ini untuk hadiah uang tunai.' }}</p>
+        <p>
+          {{ currentEvent.description || 'Tantangan penentu posisi Top 1 dan Top 2 bulanan di papan Top Crafterz.' }}
+          <router-link to="/faq" style="color: #38bdf8; font-weight: 600; text-decoration: none;">Lihat ketentuan hadiah di FAQ &rarr;</router-link>
+        </p>
 
         <!-- VISUAL REWARD SHOWCASE -->
         <div class="reward-showcase-weekly">

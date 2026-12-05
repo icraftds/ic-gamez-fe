@@ -32,10 +32,12 @@
         <i class="fa-solid fa-user-pen"></i> Edit Profil
       </button>
 
+      <!-- Theme toggle temporarily disabled
       <button @click="toggleTheme" class="text-primary" title="Ganti Tema Warna">
         <i :class="isLightMode ? 'fas fa-moon' : 'fas fa-sun'"></i> 
         {{ isLightMode ? 'Mode Gelap' : 'Mode Terang' }}
       </button>
+      -->
       <button @click="goToMarket" class="text-primary" title="Buka iC-Market">
         <i class="fa-solid fa-store"></i> Buka iC-Market
       </button>
@@ -116,7 +118,7 @@ const goToMarket = () => {
 };
 
 const goToGlobalLogout = () => {
-  window.location.assign('https://ic-auth.unikom.my.id/logout');
+  window.location.assign('https://auth.icraftds.id/logout');
 };
 </script>
 

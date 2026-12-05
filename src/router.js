@@ -1,6 +1,7 @@
-import { ssoEnabled, loadSsoSession } from './services/sso'
+import { ssoEnabled, ssoState, loadSsoSession } from './services/sso'
 import { startAuthLoading, stopAuthLoading, redirectToSso, isRedirectingToSso } from './composables/useUserAccount'
 import { useNotifications } from './composables/useNotifications'
+import { trackPageView } from './utils/analytics'
 import { createRouter, createWebHistory, createMemoryHistory } from 'vue-router'
 import HomeView from './views/HomeView.vue'
 
@@ -237,6 +238,13 @@ router.beforeEach(async (to, from, next) => {
 
   if (ssoEnabled) {
     if (to.meta.requiresAuth) {
+      // Preload route component chunk in parallel with session check so /dashboard renders immediately after loader
+      for (const record of to.matched) {
+        const comp = record.components?.default
+        if (typeof comp === 'function') {
+          try { Promise.resolve(comp()).catch(() => {}) } catch { /* Ignore preload errors */ }
+        }
+      }
       try {
         if (!await loadSsoSession()) {
           if (canAutoRedirectToSso(from)) {
@@ -278,6 +286,17 @@ router.afterEach((to) => {
   // Refresh notification summary on navigation
   const { fetchUnreadSummary } = useNotifications()
   fetchUnreadSummary()
+
+  // Non-blocking first-party analytics (GA4-aligned page_view + begin_checkout funnel)
+  try {
+    const bearerToken = !ssoEnabled ? localStorage.getItem('auth_token') : null
+    trackPageView(to, {
+      ssoEnabled,
+      ssoLoggedIn: Boolean(ssoState.user.value),
+      csrfToken: ssoState.csrf.value || '',
+      bearerToken,
+    })
+  } catch { /* Never interrupt navigation */ }
 })
 
 export default router

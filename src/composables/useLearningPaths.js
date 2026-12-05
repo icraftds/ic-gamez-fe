@@ -1,7 +1,56 @@
 import { ref, computed } from 'vue'
 import api from '../services/api'
+import { prerenderData } from '../services/prerenderData'
 
 const CACHE_KEY = 'ic_learning_paths_cache_v3'
+
+/**
+ * Snapshot index satu kali jalan (single-pass) untuk key localStorage
+ * (`quiz_state_*`, `practice_state_*`, `theory_completed_*`) sehingga
+ * normalizePathProgress tidak memanggil localStorage.getItem() 6.294 kali di main thread.
+ */
+function buildLocalProgressSnapshot() {
+  const quizPassedSet = new Set()
+  const practiceDoneSet = new Set()
+  const theoryDoneSet = new Set()
+
+  if (typeof localStorage === 'undefined') {
+    return { quizPassedSet, practiceDoneSet, theoryDoneSet }
+  }
+
+  try {
+    const len = typeof localStorage.length === 'number' ? localStorage.length : 0
+    if (len > 0 && typeof localStorage.key === 'function') {
+      for (let i = 0; i < len; i++) {
+        const k = localStorage.key(i)
+        if (!k) continue
+        if (k.startsWith('quiz_state_')) {
+          const id = k.slice('quiz_state_'.length)
+          const raw = localStorage.getItem(k)
+          if (raw) {
+            try { if (JSON.parse(raw)?.isCorrect) quizPassedSet.add(String(id)) } catch {}
+          }
+        } else if (k.startsWith('practice_state_')) {
+          const id = k.slice('practice_state_'.length)
+          const raw = localStorage.getItem(k)
+          if (raw) {
+            try { if (JSON.parse(raw)?.status === 'success') practiceDoneSet.add(String(id)) } catch {}
+          }
+        } else if (k.startsWith('theory_completed_')) {
+          const id = k.slice('theory_completed_'.length)
+          if (localStorage.getItem(k) === 'true') {
+            theoryDoneSet.add(String(id))
+          }
+        }
+      }
+      return { quizPassedSet, practiceDoneSet, theoryDoneSet, indexed: true }
+    }
+  } catch {
+    // Fallback below if storage enumeration is restricted
+  }
+
+  return { quizPassedSet, practiceDoneSet, theoryDoneSet, indexed: false }
+}
 
 function readLocalFlag(key) {
   if (typeof localStorage === 'undefined') return null
@@ -16,8 +65,10 @@ function readLocalFlag(key) {
  * Normalisasi progres lesson dari payload backend (`progress`) dan state lokal,
  * digunakan konsisten di fetchPaths, fetchPathDetails, maupun cache sessionStorage.
  */
-function normalizePathProgress(path, hasBeenScoredFn = null) {
+function normalizePathProgress(path, hasBeenScoredFn = null, snapshot = null) {
   if (!path || !Array.isArray(path.chapters)) return path
+  const snap = snapshot || buildLocalProgressSnapshot()
+  const scoredFn = typeof hasBeenScoredFn === 'function' ? hasBeenScoredFn : () => false
 
   for (const chapter of path.chapters) {
     if (!Array.isArray(chapter.lessons)) continue
@@ -27,20 +78,26 @@ function normalizePathProgress(path, hasBeenScoredFn = null) {
         prog = prog.length > 0 ? prog[0] : null
       }
 
-      const lsQuizStr = readLocalFlag(`quiz_state_${lesson.id}`)
+      const idKey = String(lesson.id)
       let localQuizPassed = false
-      if (lsQuizStr) {
-        try { localQuizPassed = Boolean(JSON.parse(lsQuizStr).isCorrect) } catch {}
-      }
-
-      const lsPracticeStr = readLocalFlag(`practice_state_${lesson.id}`)
       let localPracticeDone = false
-      if (lsPracticeStr) {
-        try { localPracticeDone = JSON.parse(lsPracticeStr).status === 'success' } catch {}
-      }
+      let localTheoryDone = false
 
-      const localTheoryDone = readLocalFlag(`theory_completed_${lesson.id}`) === 'true'
-      const scoredFn = typeof hasBeenScoredFn === 'function' ? hasBeenScoredFn : () => false
+      if (snap.indexed) {
+        localQuizPassed = snap.quizPassedSet.has(idKey)
+        localPracticeDone = snap.practiceDoneSet.has(idKey)
+        localTheoryDone = snap.theoryDoneSet.has(idKey)
+      } else {
+        const lsQuizStr = readLocalFlag(`quiz_state_${lesson.id}`)
+        if (lsQuizStr) {
+          try { localQuizPassed = Boolean(JSON.parse(lsQuizStr).isCorrect) } catch {}
+        }
+        const lsPracticeStr = readLocalFlag(`practice_state_${lesson.id}`)
+        if (lsPracticeStr) {
+          try { localPracticeDone = JSON.parse(lsPracticeStr).status === 'success' } catch {}
+        }
+        localTheoryDone = readLocalFlag(`theory_completed_${lesson.id}`) === 'true'
+      }
 
       if (prog && Object.keys(prog).length > 0) {
         lesson.isCompleted = Boolean(prog.is_completed || localTheoryDone)
@@ -58,15 +115,20 @@ function normalizePathProgress(path, hasBeenScoredFn = null) {
 }
 
 function loadCachedPaths() {
+  const snap = buildLocalProgressSnapshot()
   try {
     const raw = sessionStorage.getItem(CACHE_KEY)
     if (raw) {
       const parsed = JSON.parse(raw)
       if (Array.isArray(parsed) && parsed.length > 1) {
-        return parsed.map((p) => normalizePathProgress(p))
+        return parsed.map((p) => normalizePathProgress(p, null, snap))
       }
     }
   } catch (e) {}
+  const seededPaths = typeof prerenderData !== 'undefined' ? prerenderData?.paths : null
+  if (Array.isArray(seededPaths) && seededPaths.length > 1) {
+    return seededPaths.map((p) => normalizePathProgress({ ...p }, null, snap))
+  }
   return []
 }
 
@@ -82,6 +144,7 @@ let inFlightPathsRequest = null
  * sambil tetap meremajakan status progres lesson (`progress`, `saved_code`).
  */
 export function mergeFreshPathsWithCache(freshPaths, cachedPaths, hasBeenScoredFn = null) {
+  const snap = buildLocalProgressSnapshot()
   const detailedMap = new Map()
   ;(cachedPaths || []).forEach(p => {
     if (Array.isArray(p.chapters) && p.chapters.some(c => c.lessons?.some(l => l.quizzes !== undefined))) {
@@ -93,7 +156,7 @@ export function mergeFreshPathsWithCache(freshPaths, cachedPaths, hasBeenScoredF
     const key = newPath.slug || String(newPath.id)
     const existingChapters = detailedMap.get(key)
     if (!existingChapters) {
-      return normalizePathProgress(newPath, hasBeenScoredFn)
+      return normalizePathProgress(newPath, hasBeenScoredFn, snap)
     }
 
     const freshLessonMap = new Map()
@@ -106,8 +169,13 @@ export function mergeFreshPathsWithCache(freshPaths, cachedPaths, hasBeenScoredF
       lessons: ch.lessons?.map(l => {
         const fresh = freshLessonMap.get(l.id)
         if (!fresh) return l
+        const wasLocked = l.can_access === false || l.explanation === null
+        const nowUnlocked = Boolean(fresh.can_access ?? newPath.is_unlocked)
         return {
           ...l,
+          can_access: fresh.can_access ?? l.can_access,
+          is_premium: fresh.is_premium ?? l.is_premium,
+          quizzes: (wasLocked && nowUnlocked) ? undefined : l.quizzes,
           is_completed: fresh.is_completed ?? l.is_completed,
           quiz_passed: fresh.quiz_passed ?? l.quiz_passed,
           saved_code: fresh.saved_code ?? l.saved_code,
@@ -116,7 +184,17 @@ export function mergeFreshPathsWithCache(freshPaths, cachedPaths, hasBeenScoredF
       })
     }))
 
-    return normalizePathProgress({ ...newPath, chapters: syncedChapters }, hasBeenScoredFn)
+    return normalizePathProgress({ ...newPath, chapters: syncedChapters }, hasBeenScoredFn, snap)
+  })
+}
+
+if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+  window.addEventListener('gamez-session-loaded', () => {
+    const hasLockedPremiumPaths = globalPaths.value.some(p => p.is_premium && !p.is_unlocked)
+    if (hasLockedPremiumPaths) {
+      const { fetchPaths } = useLearningPaths()
+      fetchPaths(true).catch(() => {})
+    }
   })
 }
 
@@ -140,11 +218,18 @@ export function useLearningPaths() {
     const request = (async () => {
       try {
         isLoading.value = true
-        const response = await api.get('/paths')
+        const scoringPromise = import('./useScoring')
+          .then(({ useScoring }) => {
+            const s = useScoring()
+            return s.loadProgress().catch(() => {}).then(() => s.hasBeenScored)
+          })
+          .catch(() => null)
+        const [response, hasBeenScored] = await Promise.all([
+          api.get('/paths'),
+          scoringPromise,
+        ])
         if (response.data && Array.isArray(response.data.data)) {
           const freshPaths = response.data.data
-          const { loadProgress, hasBeenScored } = (await import('./useScoring')).useScoring()
-          await loadProgress().catch(() => {})
 
           paths.value = mergeFreshPathsWithCache(freshPaths, paths.value, hasBeenScored)
 
@@ -201,6 +286,85 @@ export function useLearningPaths() {
       return detailedPath
     } catch (error) {
       console.error('Failed to fetch path details', error)
+      return null
+    } finally {
+      if (!skipLoadingState) isLoading.value = false
+    }
+  }
+
+  /**
+   * Muat 1 soal tantangan saja (tanpa seluruh chapter/lesson/quizzes) agar masuk dari Tantangan Modul instan.
+   */
+  const fetchSingleLesson = async (pathSlug, chapterId, lessonId, mode = 'challenge', skipLoadingState = false) => {
+    if (!pathSlug || !lessonId) return null
+    try {
+      if (!skipLoadingState) isLoading.value = true
+      const params = mode ? { mode } : undefined
+      const response = await api.get(`/paths/${pathSlug}/lessons/${chapterId || '0'}/${lessonId}`, { params })
+      const lesson = response.data?.data
+      if (!lesson) return null
+
+      const resolvedPathSlug = lesson.path_slug || pathSlug
+      const resolvedPathId = lesson.path_id || resolvedPathSlug
+      const resolvedChapterId = lesson.chapter_id || chapterId
+      const resolvedChapterSlug = lesson.chapter_slug || String(resolvedChapterId)
+
+      let pathIdx = paths.value.findIndex(
+        p => p.slug === resolvedPathSlug || p.slug === pathSlug || String(p.id) === String(resolvedPathId) || String(p.id) === String(pathSlug)
+      )
+
+      if (pathIdx === -1) {
+        const shellPath = {
+          id: resolvedPathId,
+          slug: resolvedPathSlug,
+          title: lesson.path_title || 'Tantangan Coding',
+          icon: 'fa-solid fa-code',
+          is_premium: Boolean(lesson.is_premium),
+          _challengeModeOnly: true,
+          chapters: [
+            {
+              id: resolvedChapterId,
+              slug: resolvedChapterSlug,
+              title: lesson.chapter_title || 'Tantangan',
+              lessons: [lesson],
+            },
+          ],
+        }
+        normalizePathProgress(shellPath)
+        paths.value.push(shellPath)
+      } else {
+        const targetPath = paths.value[pathIdx]
+        if (!Array.isArray(targetPath.chapters)) {
+          targetPath.chapters = []
+        }
+        let chapter = targetPath.chapters.find(
+          c => String(c.id) === String(resolvedChapterId) || c.slug === resolvedChapterSlug || String(c.id) === String(chapterId) || c.slug === chapterId
+        )
+        if (!chapter) {
+          chapter = {
+            id: resolvedChapterId,
+            slug: resolvedChapterSlug,
+            title: lesson.chapter_title || 'Tantangan',
+            lessons: [lesson],
+          }
+          targetPath.chapters.push(chapter)
+        } else {
+          if (!Array.isArray(chapter.lessons)) chapter.lessons = []
+          const lIdx = chapter.lessons.findIndex(
+            l => String(l.id) === String(lesson.id) || (lesson.slug && l.slug === lesson.slug)
+          )
+          if (lIdx !== -1) {
+            chapter.lessons[lIdx] = { ...chapter.lessons[lIdx], ...lesson }
+          } else {
+            chapter.lessons.push(lesson)
+          }
+        }
+        normalizePathProgress(targetPath)
+      }
+
+      return lesson
+    } catch (error) {
+      console.error('Failed to fetch single challenge lesson', error)
       return null
     } finally {
       if (!skipLoadingState) isLoading.value = false
@@ -311,6 +475,7 @@ export function useLearningPaths() {
     isPreparingLesson,
     fetchPaths,
     fetchPathDetails,
+    fetchSingleLesson,
     fetchAllPathsDetails,
     getPathById,
     getChapterById,

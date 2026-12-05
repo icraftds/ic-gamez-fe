@@ -5,22 +5,22 @@ const hasInitialized = ref(false)
 
 export function useTheme() {
   if (!hasInitialized.value) {
-    const savedTheme = localStorage.getItem('theme')
-    if (savedTheme === 'light') {
-      globalIsLightMode.value = true
-      document.body.classList.add('light-mode')
+    // Temporarily disabled: force dark mode as the sole active theme
+    globalIsLightMode.value = false
+    if (typeof document !== 'undefined') {
+      document.body.classList.remove('light-mode')
     }
+    try {
+      localStorage.setItem('theme', 'dark')
+    } catch { /* Ignore storage restrictions */ }
     hasInitialized.value = true
   }
 
   const toggleTheme = () => {
-    globalIsLightMode.value = !globalIsLightMode.value
-    if (globalIsLightMode.value) {
-      document.body.classList.add('light-mode')
-      localStorage.setItem('theme', 'light')
-    } else {
+    // Temporarily disabled
+    globalIsLightMode.value = false
+    if (typeof document !== 'undefined') {
       document.body.classList.remove('light-mode')
-      localStorage.setItem('theme', 'dark')
     }
   }
 

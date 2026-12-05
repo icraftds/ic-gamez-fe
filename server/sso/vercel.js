@@ -35,10 +35,22 @@ export function ssoConfiguration() {
         backendOrigin: process.env.PRODUCT_BACKEND_URL || GAMEZ_CONTRACT.backendOrigin,
         clientSecret: process.env.SSO_CLIENT_SECRET || '',
         encryptionKey: process.env.BFF_SESSION_ENCRYPTION_KEY || '',
-        redisUrl: process.env.UPSTASH_REDIS_REST_URL || '',
-        redisToken: process.env.UPSTASH_REDIS_REST_TOKEN || '',
+        redisUrl: process.env.REDIS_URL || process.env.UPSTASH_REDIS_REST_URL || (process.env.SSO_CLIENT_SECRET ? `${(process.env.PRODUCT_BACKEND_URL || GAMEZ_CONTRACT.backendOrigin).replace(/\/+$/, '')}/api/internal/sso-redis` : ''),
+        redisToken: process.env.REDIS_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || process.env.INTERNAL_API_KEY || 'KunciRahasia_iCraft2026',
         environment: process.env.VERCEL_ENV || 'development',
     }
+}
+
+let cachedRuntimeKey = ''
+let cachedRuntimeInstance = null
+
+function resolveRuntime(configuration) {
+    const key = JSON.stringify(configuration)
+    if (!cachedRuntimeInstance || cachedRuntimeKey !== key) {
+        cachedRuntimeInstance = gamezRuntime(configuration)
+        cachedRuntimeKey = key
+    }
+    return cachedRuntimeInstance
 }
 
 export default async function handler(req, res) {
@@ -53,7 +65,7 @@ export default async function handler(req, res) {
         const url = functionRequestUrl(req.url, req.query)
         const body = ['GET', 'HEAD'].includes(req.method) ? undefined : req
         const request = new Request(url, { method: req.method, headers: requestHeaders, ...(body ? { body, duplex: 'half' } : {}) })
-        response = await handleSso(request, gamezRuntime(configuration))
+        response = await handleSso(request, resolveRuntime(configuration))
     } catch (error) {
         const safe = error instanceof SsoError ? error : new SsoError(503, 'SSO service is unavailable.')
         const rawRoute = Array.isArray(req.query?.__sso_route) ? req.query.__sso_route[0] : req.query?.__sso_route

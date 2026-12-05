@@ -49,10 +49,18 @@
           <div
             v-for="medal in activeMedals"
             :key="medal.id"
-            class="badge-card"
-            :class="{ 'is-locked': !medal.earned, 'is-earned': medal.earned, 'is-clickable': medal.earned }"
-            @click="medal.earned && openMedalPopup(medal)"
+            class="badge-card is-clickable"
+            :class="{ 'is-locked': !medal.earned, 'is-earned': medal.earned }"
+            role="button"
+            tabindex="0"
+            :aria-label="medal.earned ? `${medal.name} (Terbuka)` : `${medal.name} (Terkunci - Klik untuk melihat syarat buka)`"
+            @click="handleMedalClick(medal)"
+            @keydown.enter.prevent="handleMedalClick(medal)"
+            @keydown.space.prevent="handleMedalClick(medal)"
           >
+            <span v-if="!medal.earned" class="locked-hover-hint" aria-hidden="true">
+              <i class="fa-solid fa-circle-info"></i> Cara Buka
+            </span>
             <div class="badge-icon-container">
               <div class="badge-hexagon">
                 <CyberMedal :tierId="medal.tierId" :isLocked="!medal.earned" :iconType="medal.iconType" class="badge-svg-comp" />
@@ -64,10 +72,16 @@
             <div class="badge-info">
               <h4>{{ medal.name }}</h4>
               <p class="badge-desc">{{ medal.description }}</p>
+              <div v-if="!medal.earned" class="locked-progress-track" aria-hidden="true">
+                <div
+                  class="locked-progress-fill"
+                  :style="{ width: Math.min(100, Math.round((medal.current / Math.max(1, medal.target)) * 100)) + '%' }"
+                ></div>
+              </div>
               <div class="badge-status">
                 <span v-if="medal.earned" class="status-earned"><i class="fa-solid fa-check"></i> Terbuka</span>
                 <span v-else class="status-locked">
-                  <i class="fa-solid fa-lock"></i> {{ medal.current }}/{{ medal.target }}
+                  <i class="fa-solid fa-lock"></i> {{ medal.current }}/{{ medal.target }} · Cara Buka
                 </span>
               </div>
             </div>
@@ -88,10 +102,18 @@
           <div
             v-for="piala in allPiala"
             :key="'piala-'+piala.id"
-            class="badge-card trophy-card"
-            :class="{ 'is-locked': !piala.earned, 'is-earned': piala.earned, 'is-clickable': piala.earned }"
-            @click="piala.earned && openTrophyPopup(piala)"
+            class="badge-card trophy-card is-clickable"
+            :class="{ 'is-locked': !piala.earned, 'is-earned': piala.earned }"
+            role="button"
+            tabindex="0"
+            :aria-label="piala.earned ? `${piala.title || piala.name} (Diraih)` : `${piala.title || piala.name} (Belum Diraih - Klik untuk melihat cara mendapatkan)`"
+            @click="handleTrophyClick(piala)"
+            @keydown.enter.prevent="handleTrophyClick(piala)"
+            @keydown.space.prevent="handleTrophyClick(piala)"
           >
+            <span v-if="!piala.earned" class="locked-hover-hint" aria-hidden="true">
+              <i class="fa-solid fa-circle-info"></i> Cara Raih
+            </span>
             <div class="trophy-icon-container" style="position: relative; width: 100%; height: 230px; display: flex; justify-content: center; align-items: center; margin-bottom: 18px;">
               <CyberTrophy :tier="piala.tier" :icon="piala.icon || 'none'" :isLocked="!piala.earned" :size="220" />
               <div v-if="piala.count > 1" class="badge-count-pill" style="position: absolute; top: 0px; right: 10px; background: linear-gradient(135deg, #FFD700, #FF8C00); color: #020617; font-size: 0.8rem; font-weight: 800; padding: 3px 10px; border-radius: 999px; box-shadow: 0 0 14px rgba(255,215,0,0.7); border: 2px solid #0F172A; z-index: 5;">
@@ -105,7 +127,7 @@
                   <i class="fa-solid fa-trophy"></i> Diraih <span v-if="piala.count > 1">({{ piala.count }}x)</span>
                 </span>
                 <span v-else class="status-locked">
-                  <i class="fa-solid fa-lock"></i> Belum Diraih
+                  <i class="fa-solid fa-lock"></i> Belum Diraih · Cara Raih
                 </span>
               </div>
             </div>
@@ -137,18 +159,102 @@
 
     <!-- Modal Khusus Piala -->
     <NewTrophyPopup :show="showNewTrophy" :trophy="newTrophyData" :withConfetti="trophyPopupWithConfetti" @update:show="showNewTrophy = $event" />
+
+    <!-- Modal Ringan Cara Membuka Pencapaian Terkunci -->
+    <Teleport to="body">
+      <div
+        v-if="lockedPreview"
+        class="locked-guide-overlay"
+        @click.self="closeLockedPreview"
+      >
+        <div class="locked-guide-modal" role="dialog" aria-modal="true">
+          <button type="button" class="locked-guide-close" @click="closeLockedPreview" aria-label="Tutup">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+
+          <div class="locked-guide-badge">
+            <i class="fa-solid fa-lock"></i>
+            <span>{{ lockedPreview.kind === 'trophy' ? `Piala Tier ${lockedPreview.tier}` : 'Medali Terkunci' }}</span>
+          </div>
+
+          <div class="locked-guide-visual">
+            <CyberTrophy
+              v-if="lockedPreview.kind === 'trophy'"
+              :tier="lockedPreview.tier"
+              :icon="lockedPreview.icon || 'none'"
+              :isLocked="true"
+              :size="150"
+            />
+            <CyberMedal
+              v-else
+              :tierId="lockedPreview.tierId"
+              :isLocked="true"
+              :iconType="lockedPreview.iconType"
+              class="locked-guide-medal-svg"
+            />
+          </div>
+
+          <h3 class="locked-guide-title">{{ lockedPreview.title || lockedPreview.name }}</h3>
+          <p v-if="lockedPreview.description" class="locked-guide-desc">{{ lockedPreview.description }}</p>
+
+          <div v-if="lockedPreview.kind === 'medal'" class="locked-guide-progress-box">
+            <div class="progress-label-row">
+              <span>Progress Saat Ini</span>
+              <strong>{{ lockedPreview.current }} / {{ lockedPreview.target }} ({{ lockedPercent }}%)</strong>
+            </div>
+            <div class="locked-guide-bar">
+              <div class="locked-guide-bar-fill" :style="{ width: lockedPercent + '%' }"></div>
+            </div>
+            <span class="progress-remaining-note">
+              Kurang <strong>{{ lockedPreview.remaining }}</strong> lagi untuk membuka medali ini
+            </span>
+          </div>
+
+          <div class="locked-guide-requirement">
+            <div class="req-heading">
+              <i class="fa-solid fa-bullseye"></i> Cara Mendapatkan
+            </div>
+            <p>{{ lockedPreview.requirement }}</p>
+          </div>
+
+          <div class="locked-guide-actions">
+            <button type="button" class="btn-guide-secondary" @click="closeLockedPreview">
+              Tutup
+            </button>
+            <button
+              v-if="lockedPreview.actionRoute"
+              type="button"
+              class="btn-guide-primary"
+              @click="goToUnlockRoute(lockedPreview.actionRoute)"
+            >
+              <span>{{ lockedPreview.actionLabel || 'Mulai Sekarang' }}</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </Teleport>
   </div>
 </template>
 
 <script setup>
-import { ref, computed, onMounted, watch } from 'vue'
+import { ref, computed, onMounted, watch, defineAsyncComponent } from 'vue'
+import { useRouter } from 'vue-router'
 import { useAchievements } from '../../composables/useAchievements'
-import NewMedalPopup from './NewMedalPopup.vue'
-import NewTrophyPopup from './NewTrophyPopup.vue'
 import CyberMedal from '../ui/CyberMedal.vue'
 import CyberTrophy from '../ui/CyberTrophy.vue'
 
+const NewMedalPopup = defineAsyncComponent(() => import('./NewMedalPopup.vue'))
+const NewTrophyPopup = defineAsyncComponent(() => import('./NewTrophyPopup.vue'))
+
+const router = useRouter()
 const { userStats, fetchUserStats, allMedals, allPiala } = useAchievements()
+
+const lockedPreview = ref(null)
+const lockedPercent = computed(() => {
+  if (!lockedPreview.value || !lockedPreview.value.target) return 0
+  return Math.min(100, Math.round((lockedPreview.value.current / lockedPreview.value.target) * 100))
+})
 
 const showNewMedal = ref(false)
 const newMedalData = ref(null)
@@ -252,6 +358,31 @@ const openTrophyPopup = (piala) => {
   newTrophyData.value = piala
   trophyPopupWithConfetti.value = false // Manual klik piala -> TIDAK ADA CONFETTI!
   showNewTrophy.value = true
+}
+
+const handleMedalClick = (medal) => {
+  if (medal.earned) {
+    openMedalPopup(medal)
+  } else {
+    lockedPreview.value = { ...medal, kind: 'medal' }
+  }
+}
+
+const handleTrophyClick = (piala) => {
+  if (piala.earned) {
+    openTrophyPopup(piala)
+  } else {
+    lockedPreview.value = { ...piala, kind: 'trophy' }
+  }
+}
+
+const closeLockedPreview = () => {
+  lockedPreview.value = null
+}
+
+const goToUnlockRoute = (routePath) => {
+  lockedPreview.value = null
+  router.push(routePath)
 }
 
 const activeCategory = ref('all')
