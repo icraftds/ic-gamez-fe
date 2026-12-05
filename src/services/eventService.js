@@ -41,9 +41,12 @@ export const EventService = {
     });
   },
 
-  // Submit Partisipasi Tantangan Mingguan
-  submitWeekly(eventId) {
-    return api.post(`/events/${eventId}/submit-weekly`);
+  // Submit Partisipasi Tantangan Mingguan (termasuk total waktu & jumlah percobaan)
+  submitWeekly(eventId, durationSec = null, attempts = 1) {
+    return api.post(`/events/${eventId}/submit-weekly`, {
+      duration_sec: durationSec,
+      attempts
+    });
   },
 
   // Submit Proyek Tahunan (File Upload menggunakan FormData)

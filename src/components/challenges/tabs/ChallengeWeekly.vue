@@ -42,15 +42,35 @@
           </p>
         </div>
         
-        <div v-if="progressPercentage === 100" class="claim-section">
-          <button 
-            class="btn-submit-weekly" 
-            @click="claimWeeklyReward" 
+        <div v-if="progressPercentage === 100" class="claim-section" :class="{ 'is-claimed': userStatus?.is_participated }">
+          <div class="claim-card-left">
+            <div class="claim-icon-badge">
+              <i :class="userStatus?.is_participated ? 'fa-solid fa-circle-check' : 'fa-solid fa-trophy'"></i>
+            </div>
+            <div class="claim-card-text">
+              <h4>{{ userStatus?.is_participated ? 'Partisipasi Mingguan Tercatat!' : 'Semua Stage Mingguan Selesai!' }}</h4>
+              <p>
+                {{
+                  userStatus?.is_participated
+                    ? 'Skor dan waktu penyelesaian Anda sudah masuk rekap Top Crafterz.'
+                    : 'Klaim partisipasi sekarang untuk mengunci skor & waktu Anda di leaderboard Top Crafterz.'
+                }}
+              </p>
+              <span v-if="formattedRecordedDuration" class="claim-duration-pill">
+                <i class="fa-solid fa-stopwatch"></i> Total Waktu Tercatat: {{ formattedRecordedDuration }}
+              </span>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            class="btn-submit-weekly"
+            @click="claimWeeklyReward"
             :disabled="isSubmitting || userStatus?.is_participated"
-            :class="{'btn-disabled': userStatus?.is_participated}"
+            :class="{ 'btn-disabled': userStatus?.is_participated }"
           >
-            <i class="fa-solid fa-gift"></i> 
-            {{ userStatus?.is_participated ? 'Telah Diklaim!' : (isSubmitting ? 'Memproses...' : 'Klaim Partisipasi Mingguan!') }}
+            <i :class="userStatus?.is_participated ? 'fa-solid fa-check-double' : (isSubmitting ? 'fa-solid fa-circle-notch fa-spin' : 'fa-solid fa-gift')"></i>
+            <span>{{ userStatus?.is_participated ? 'Telah Diklaim' : (isSubmitting ? 'Memproses...' : 'Klaim Partisipasi Mingguan') }}</span>
           </button>
         </div>
       </div>
@@ -180,6 +200,26 @@ const completedCount = computed(() => challenges.value.filter(c => c.status === 
 const totalChallenges = computed(() => challenges.value.length || 1);
 const progressPercentage = computed(() => Math.floor((completedCount.value / totalChallenges.value) * 100));
 
+const recordedWeeklyDurationSec = computed(() => {
+  if (!currentEvent.value?.id) return null;
+  try {
+    const durMap = JSON.parse(localStorage.getItem(`weekly_stage_durations_${currentEvent.value.id}`) || '{}');
+    const values = Object.values(durMap).map(Number).filter(v => Number.isFinite(v) && v > 0);
+    if (values.length > 0) {
+      return values.reduce((sum, v) => sum + v, 0);
+    }
+  } catch {}
+  return null;
+});
+
+const formattedRecordedDuration = computed(() => {
+  const totalSec = recordedWeeklyDurationSec.value;
+  if (!totalSec) return '';
+  const m = Math.floor(totalSec / 60).toString().padStart(2, '0');
+  const s = (totalSec % 60).toString().padStart(2, '0');
+  return `${m}m ${s}d (${totalSec} detik)`;
+});
+
 const fetchWeeklyData = async () => {
   isLoading.value = true;
   try {
@@ -256,8 +296,10 @@ const claimWeeklyReward = async () => {
   isSubmitting.value = true;
   try {
     if (currentEvent.value && currentEvent.value.id) {
-      await EventService.submitWeekly(currentEvent.value.id);
-      showToast('Selamat! Anda telah masuk kualifikasi hadiah mingguan.', 'success');
+      const durationSec = recordedWeeklyDurationSec.value;
+      const attempts = Math.max(1, parseInt(localStorage.getItem(`weekly_attempts_${currentEvent.value.id}`) || '1', 10) || 1);
+      await EventService.submitWeekly(currentEvent.value.id, durationSec, attempts);
+      showToast('Selamat! Partisipasi & waktu penyelesaian Anda telah tercatat di Top Crafterz.', 'success');
       if (userStatus.value) userStatus.value.is_participated = true;
     }
   } catch (error) {

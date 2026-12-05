@@ -221,19 +221,23 @@ export const useChallengeStore = defineStore('challenge', {
       const { userProfile } = useUserAccount()
       const userId = userProfile.value?.id || 'guest'
       
-      const tokenKey = `ic_tokens_${userId}_stage_${stage}`
+      const tokenKey = this.mode === 'weekly' && this.eventId
+        ? `ic_tokens_${userId}_weekly_${this.eventId}_${this.taskId || stage}`
+        : `ic_tokens_${userId}_stage_${stage}`
       const storedTokens = localStorage.getItem(tokenKey)
       if (storedTokens === null) {
           this.tokens = 5
           localStorage.setItem(tokenKey, 5)
       } else {
-          this.tokens = Math.min(parseInt(storedTokens), 5)
+          this.tokens = Math.min(Math.max(0, parseInt(storedTokens)), 5)
           if (this.tokens < parseInt(storedTokens)) {
               localStorage.setItem(tokenKey, this.tokens)
           }
       }
       
-      const subKey = `ic_submissions_${userId}_stage_${stage}`
+      const subKey = this.mode === 'weekly' && this.eventId
+        ? `ic_submissions_${userId}_weekly_${this.eventId}_${this.taskId || stage}`
+        : `ic_submissions_${userId}_stage_${stage}`
       this.submissions = JSON.parse(localStorage.getItem(subKey)) || []
 
       if (this.mode === 'speedrun' && this.eventId) {
@@ -243,6 +247,15 @@ export const useChallengeStore = defineStore('challenge', {
         } else {
           this.startTime = Date.now()
           localStorage.setItem(`speedrun_start_${this.eventId}`, this.startTime)
+        }
+      } else if (this.mode === 'weekly' && this.eventId) {
+        const weeklyStartKey = `weekly_start_${this.eventId}_${this.taskId || stage}`
+        const storedWeeklyTime = localStorage.getItem(weeklyStartKey)
+        if (storedWeeklyTime) {
+          this.startTime = parseInt(storedWeeklyTime)
+        } else {
+          this.startTime = Date.now()
+          localStorage.setItem(weeklyStartKey, this.startTime)
         }
       } else {
         this.startTime = Date.now()
@@ -328,6 +341,13 @@ export const useChallengeStore = defineStore('challenge', {
     },
 
     runCode(router) {
+      if ((this.mode === 'speedrun' || this.mode === 'weekly') && this.tokens <= 0) {
+        this.openModal('fail', 'Kesempatan Habis!', 'Nyawa percobaan Anda untuk soal ini sudah habis.', 'Kembali ke Tantangan', () => {
+          if (router) router.push(this.mode === 'weekly' ? '/challenges?tab=mingguan' : '/challenges?tab=harian')
+        })
+        return
+      }
+
       this.isRunning = true
       this.consoleOutputHtml = '<span style="color: var(--primary); font-weight: 600;"><i class="fa-solid fa-circle-notch fa-spin"></i> Running code...</span>'
       
@@ -346,7 +366,7 @@ export const useChallengeStore = defineStore('challenge', {
             </div>
           `;
           
-          // Anti-Cheat: If Run Code is wrong, we deduct token and call API
+          // Anti-Cheat: If Run Code is wrong, deduct token/life for both Daily Speedrun and Weekly Boss
           if (!result.success && this.mode === 'speedrun' && this.eventId) {
               const { useUserAccount } = await import('../composables/useUserAccount');
               const { userProfile } = useUserAccount();
@@ -354,9 +374,38 @@ export const useChallengeStore = defineStore('challenge', {
               const tokenKey = `ic_tokens_${userId}_stage_${this.currentStage}`;
               
               // Animasi instan lokal
-              this.tokens -= 1; 
+              this.tokens = Math.max(0, this.tokens - 1);
               
               await this.handleFailedSpeedrunAttempt(router, userId, tokenKey);
+          } else if (!result.success && this.mode === 'weekly' && this.eventId) {
+              const { useUserAccount } = await import('../composables/useUserAccount');
+              const { userProfile } = useUserAccount();
+              const userId = userProfile.value?.id || 'guest';
+              const tokenKey = `ic_tokens_${userId}_weekly_${this.eventId}_${this.taskId || this.currentStage}`;
+              const subKey = `ic_submissions_${userId}_weekly_${this.eventId}_${this.taskId || this.currentStage}`;
+
+              this.tokens = Math.max(0, this.tokens - 1);
+              localStorage.setItem(tokenKey, this.tokens);
+
+              const prevAttempts = parseInt(localStorage.getItem(`weekly_attempts_${this.eventId}`) || '0', 10) || 0;
+              localStorage.setItem(`weekly_attempts_${this.eventId}`, String(prevAttempts + 1));
+
+              this.submissions.unshift({
+                  attempt: 5 - this.tokens,
+                  status: 'Wrong Answer (Run)',
+                  date: new Date().toLocaleTimeString()
+              });
+              localStorage.setItem(subKey, JSON.stringify(this.submissions));
+
+              if (this.tokens <= 0) {
+                  this.openModal('fail', 'Kesempatan Habis!', 'Nyawa percobaan Anda habis setelah 5 kali kesalahan.', 'Kembali ke Tantangan', () => {
+                      if (router) router.push('/challenges?tab=mingguan');
+                  });
+              } else {
+                  this.openModal('fail', 'Run Code Gagal!', `Kode Anda masih salah. Nyawa berkurang (Sisa: ${this.tokens}/5 kali).`, 'Perbaiki Kode', () => {
+                      this.activeTab = 'Submissions';
+                  });
+              }
           }
       }, 600)
     },
@@ -389,8 +438,12 @@ export const useChallengeStore = defineStore('challenge', {
           const { useUserAccount } = await import('../composables/useUserAccount')
           const { userProfile } = useUserAccount()
           const userId = userProfile.value?.id || 'guest'
-          const tokenKey = `ic_tokens_${userId}_stage_${this.currentStage}`
-          const subKey = `ic_submissions_${userId}_stage_${this.currentStage}`
+          const tokenKey = this.mode === 'weekly' && this.eventId
+            ? `ic_tokens_${userId}_weekly_${this.eventId}_${this.taskId || this.currentStage}`
+            : `ic_tokens_${userId}_stage_${this.currentStage}`
+          const subKey = this.mode === 'weekly' && this.eventId
+            ? `ic_submissions_${userId}_weekly_${this.eventId}_${this.taskId || this.currentStage}`
+            : `ic_submissions_${userId}_stage_${this.currentStage}`
           
           const result = this.evaluateCode();
           const isSuccess = result.success;
@@ -471,11 +524,29 @@ export const useChallengeStore = defineStore('challenge', {
           }
 
           if (this.mode === 'weekly' && this.eventId) {
+              const stageDurationSec = Math.max(1, Math.floor((Date.now() - (this.startTime || Date.now())) / 1000))
+              const weeklyStartKey = `weekly_start_${this.eventId}_${this.taskId || this.currentStage}`
+              localStorage.removeItem(weeklyStartKey)
+
+              // Simpan durasi per stage agar total durasi seluruh stage mingguan tercatat di backend
+              const normalizedTaskId = String(this.taskId || this.stageData?.id || this.currentStage)
+              try {
+                  const durMap = JSON.parse(localStorage.getItem(`weekly_stage_durations_${this.eventId}`) || '{}')
+                  if (!durMap[normalizedTaskId] || stageDurationSec < durMap[normalizedTaskId]) {
+                      durMap[normalizedTaskId] = stageDurationSec
+                  }
+                  localStorage.setItem(`weekly_stage_durations_${this.eventId}`, JSON.stringify(durMap))
+              } catch {}
+
+              const prevAttempts = parseInt(localStorage.getItem(`weekly_attempts_${this.eventId}`) || '0', 10) || 0
+              localStorage.setItem(`weekly_attempts_${this.eventId}`, String(prevAttempts + 1))
+
               if (this.stageData?.lessonId) {
                   try {
                       const { default: api } = await import('../services/api')
                       await api.post('/progress/practice-complete', {
                           lesson_id: this.stageData.lessonId,
+                          mode: 'challenge',
                           code: this.codeContent
                       })
                   } catch (e) {
@@ -484,13 +555,12 @@ export const useChallengeStore = defineStore('challenge', {
               }
 
               const completedTasks = JSON.parse(localStorage.getItem(`weekly_tasks_${this.eventId}`)) || []
-              const normalizedTaskId = String(this.taskId || this.stageData?.id || '')
               if (normalizedTaskId && !completedTasks.map(String).includes(normalizedTaskId)) {
                   completedTasks.push(this.taskId || this.stageData?.id)
                   localStorage.setItem(`weekly_tasks_${this.eventId}`, JSON.stringify(completedTasks))
               }
               
-              this.openModal('success', 'Soal Terselesaikan!', 'Tugas mingguan ini telah berhasil diselesaikan.', 'Lanjut Misi Lainnya', () => {
+              this.openModal('success', 'Stage Terselesaikan!', `Anda menyelesaikan stage mingguan ini dalam ${stageDurationSec} detik.`, 'Lanjut Misi Lainnya', () => {
                   if (router) router.push('/challenges?tab=mingguan')
               })
               return
