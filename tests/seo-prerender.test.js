@@ -14,7 +14,7 @@ test('learning path head has unique title, canonical, OG and Course schema', () 
     path: { slug: 'dasar-python', title: 'Dasar Python', description: 'Sintaks & logika.', is_premium: true, chapters: [{ title: 'Bab 1', lessons: [{}, {}] }] },
   }, { origin: ORIGIN })
 
-  assert.match(head, /<title>Belajar Dasar Python — Learning Path \| iC Game-Z<\/title>/)
+  assert.match(head, /<title>Belajar Dasar Python — Learning Path \| iC GameZ<\/title>/)
   assert.match(head, /<link rel="canonical" href="https:\/\/gamez\.icraftds\.id\/learning\/dasar-python" \/>/)
   assert.match(head, /<meta property="og:url" content="https:\/\/gamez\.icraftds\.id\/learning\/dasar-python" \/>/)
   assert.match(head, /<meta property="og:image" content="https:\/\/gamez\.icraftds\.id\/og-image\.png" \/>/)
@@ -81,4 +81,11 @@ test('index.html loads fonts and icons without render-blocking stylesheets', () 
     .match(/<link\b[^>]*rel="stylesheet"[^>]*>/g) || []
   assert.deepEqual(blocking, [])
   assert.match(TEMPLATE, /<html lang="id">/)
+})
+
+test('unknown content slugs are not rewritten to the SPA shell, lessons still are', () => {
+  const sources = JSON.parse(read('../vercel.json')).rewrites.filter((r) => r.destination === '/spa.html').map((r) => r.source)
+  const nested = sources.find((s) => s.endsWith(')/(.*)'))
+  for (const section of ['learning', 'encyclopedia', 'cheatsheet']) assert.ok(!nested.match(/\(([^)]+)\)/)[1].split('|').includes(section))
+  assert.ok(sources.includes('/learning/:pathId/lesson/:chapterId/:lessonId'))
 })

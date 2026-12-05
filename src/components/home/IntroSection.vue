@@ -4,7 +4,7 @@
       <span class="intro-kicker">LEARN &bull; CHALLENGE &bull; GROW</span>
       <h2>Don't Just Learn It, Test It.</h2>
       <p class="intro-lead">
-        Jangan cuma berhenti di nonton tutorial. Di IC Game-Z, kamu bisa
+        Jangan cuma berhenti di nonton tutorial. Di IC GameZ, kamu bisa
         langsung nulis dan ngetes kode JavaScript, Python, PHP, hingga query SQL
         langsung di browser tanpa ribet install environment lokal.
       </p>

@@ -1,14 +1,14 @@
 <template>
   <div key="step2" class="checkout-step-container">
     <div class="checkout-2col-layout">
-      <!-- Kolom Kiri: Informasi dari Game-Z -->
+      <!-- Kolom Kiri: Informasi dari GameZ -->
       <div class="checkout-col-gamez">
         <div class="col-header">
           <div v-if="currentPlanPerks.badge" class="brand-tag">
             <span class="plan-badge-pill">{{ currentPlanPerks.badge }}</span>
           </div>
           <h2 class="col-title">Ringkasan Pesanan</h2>
-          <p class="col-desc">Paket Game-Z Anda siap diaktifkan otomatis setelah pembayaran diterima.</p>
+          <p class="col-desc">Paket GameZ Anda siap diaktifkan otomatis setelah pembayaran diterima.</p>
         </div>
 
         <!-- Plan Info Box -->

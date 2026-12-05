@@ -6,7 +6,7 @@
         <div class="catalog-heading-col">
           <span class="catalog-eyebrow">
             <i class="fa-solid fa-book-open-reader"></i>
-            KATALOG MATERI · IC GAME-Z
+            KATALOG MATERI · IC GAMEZ
           </span>
           <h1 class="catalog-title">Jelajahi Pusat Materi</h1>
           <p class="catalog-subtitle">

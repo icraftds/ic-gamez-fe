@@ -15,8 +15,8 @@
       <header class="vault-header">
         <div class="vault-brand-header">
           <div class="vault-logo-wrap">
-            <img src="/images/logo-gamez-dark.webp" alt="iC Game-Z" class="brand-logo-img logo-dark" />
-            <img src="/images/logo-gamez-light.webp" alt="iC Game-Z" class="brand-logo-img logo-light" />
+            <img src="/images/logo-gamez-dark.webp" alt="iC GameZ" class="brand-logo-img logo-dark" />
+            <img src="/images/logo-gamez-light.webp" alt="iC GameZ" class="brand-logo-img logo-light" />
           </div>
           <h1 class="vault-title"><span class="gradient-text">Cheatsheet</span></h1>
         </div>
@@ -107,7 +107,12 @@
               <i :class="item.icon"></i>
             </div>
             <div class="cheat-content">
-              <h3 class="cheat-title" v-html="highlightText(item.title, trimmedQuery)"></h3>
+              <h3 class="cheat-title">
+                <!-- Real <a href> so crawlers can reach each module -->
+                <router-link :to="`/cheatsheet/${item.slug}`" class="card-title-link" @click.stop>
+                  <span v-html="highlightText(item.title, trimmedQuery)"></span>
+                </router-link>
+              </h3>
               <p class="cheat-desc" v-html="highlightText(item.desc, trimmedQuery)"></p>
             </div>
           </div>
@@ -365,5 +370,9 @@ const goToUpgrade = () => {
   })
 }
 </script>
+
+<style scoped>
+.card-title-link { color: inherit; text-decoration: none; }
+</style>
 
 <style scoped src="../assets/css/views/CheatsheetView.css"></style>

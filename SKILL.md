@@ -1,6 +1,6 @@
-# SKILL.md — IC Game-Z Frontend Domain & Clean Code Guidelines
+# SKILL.md — IC GameZ Frontend Domain & Clean Code Guidelines
 
-Panduan domain pengetahuan dan standar kualitas kode (*Clean Code*) untuk repository Frontend **IC Game-Z** (`ic-gameZ`).
+Panduan domain pengetahuan dan standar kualitas kode (*Clean Code*) untuk repository Frontend **IC GameZ** (`ic-gameZ`).
 
 ---
 

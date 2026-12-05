@@ -8,6 +8,8 @@
 
       <!-- Area Utama -->
       <div class="main-content">
+        <h1 class="page-heading">Tantangan Coding</h1>
+        <p class="page-intro">Latih kemampuan pemrograman lewat tantangan coding dan kuis, langsung dari browser.</p>
         <!-- Tab Navigation -->
         <div class="tabs-nav">
           <button 
@@ -102,3 +104,8 @@ onMounted(() => {
 </script>
 
 <style scoped src="../assets/css/views/ChallengesView.css"></style>
+
+<style scoped>
+.page-heading { font-size: 1.5rem; margin: 0 0 8px; }
+.page-intro { margin: 0 0 16px; }
+</style>

@@ -1,4 +1,4 @@
-# 🐛 Bug Report — IC Game-Z Frontend
+# 🐛 Bug Report — IC GameZ Frontend
 
 > Ditemukan via audit kode pada 13 Oktober 2026  
 > Terakhir diperbarui pada 16 Oktober 2026 (Audit & Perbaikan Arsitektur CSS)

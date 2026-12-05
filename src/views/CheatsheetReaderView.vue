@@ -10,7 +10,7 @@
         
         <div class="toolbar-divider hide-mobile"></div>
 
-        <span class="toolbar-badge hide-tablet"><i class="fa-solid fa-bolt"></i> Game Z Cheatsheet</span>
+        <span class="toolbar-badge hide-tablet"><i class="fa-solid fa-bolt"></i> GameZ Cheatsheet</span>
 
         <h1 class="toolbar-title" v-if="currentModule" :title="currentModule.title">
           {{ currentModule.title }}
@@ -94,7 +94,7 @@
           <div class="paywall-crown-icon">
             <i class="fa-solid fa-bolt"></i>
           </div>
-          <span class="paywall-badge">Game-Z Cheatsheet Expert</span>
+          <span class="paywall-badge">GameZ Cheatsheet Expert</span>
           <h2 class="paywall-title">{{ currentModule.title }}</h2>
           <p class="paywall-desc">
             Modul ini mencakup formula teknis mendalam, panduan arsitektur industri, dan 
@@ -126,6 +126,16 @@
             </router-link>
           </div>
         </div>
+
+        <section v-if="previewTopics.length" class="cheat-preview">
+          <h2>Cuplikan materi {{ currentModule.title }}</h2>
+          <p>{{ currentModule.desc }}</p>
+          <article v-for="topic in previewTopics" :key="topic.name">
+            <h3>{{ topic.name }}</h3>
+            <pre v-if="topic.syntax"><code>{{ topic.syntax }}</code></pre>
+            <p v-if="topic.desc">{{ topic.desc }}</p>
+          </article>
+        </section>
       </div>
 
       <!-- 3. Module Not Found State -->
@@ -146,6 +156,7 @@ import { ref, computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useUserAccount } from '../composables/useUserAccount'
 import { cheatsheets, getCheatsheetBySlug } from '../data/cheatsheets'
+import { cheatsheetTopics } from '../data/cheatsheetTopics'
 
 const route = useRoute()
 const router = useRouter()
@@ -166,8 +177,12 @@ const isExpert = computed(() => {
 const currentSlug = computed(() => route.params.slug)
 
 const currentModule = computed(() => {
-  return getCheatsheetBySlug(currentSlug.value) || cheatsheets[0]
+  return getCheatsheetBySlug(currentSlug.value)
 })
+
+// Free excerpt for visitors without Expert access (also in the prerendered HTML).
+const PREVIEW_LIMIT = 5
+const previewTopics = computed(() => (cheatsheetTopics[currentModule.value?.slug] || []).slice(0, PREVIEW_LIMIT))
 
 const iframeSrc = computed(() => {
   if (!currentModule.value) return ''
@@ -461,6 +476,26 @@ const goToUpgrade = () => {
   background: radial-gradient(circle at center, rgba(124, 58, 237, 0.08) 0%, rgba(9, 14, 23, 1) 70%);
   overflow-y: auto;
 }
+
+.fullpage-paywall-container {
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 24px;
+}
+
+.paywall-card-box,
+.cheat-preview {
+  flex-shrink: 0;
+}
+
+.cheat-preview {
+  width: 100%;
+  max-width: 720px;
+  line-height: 1.6;
+}
+
+.cheat-preview article { margin-top: 20px; }
+.cheat-preview pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 
 .paywall-card-box {
   max-width: 540px;

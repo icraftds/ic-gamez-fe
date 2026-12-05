@@ -6,9 +6,9 @@
       <!-- 0. Top Navigation -->
       <div class="guide-top-nav">
         <div class="top-nav-left">
-          <router-link to="/" class="brand-link" title="Beranda iC Game-Z">
-            <img src="/images/logo-gamez-light.webp" alt="iC Game-Z" class="brand-logo-img logo-light" />
-            <img src="/images/logo-gamez-dark.webp" alt="iC Game-Z" class="brand-logo-img logo-dark" />
+          <router-link to="/" class="brand-link" title="Beranda iC GameZ">
+            <img src="/images/logo-gamez-light.webp" alt="iC GameZ" class="brand-logo-img logo-light" />
+            <img src="/images/logo-gamez-dark.webp" alt="iC GameZ" class="brand-logo-img logo-dark" />
           </router-link>
           <span class="nav-sep">/</span>
           <div class="nav-breadcrumbs">
@@ -79,7 +79,7 @@
         <main class="guide-main-stream">
           <!-- Guide Header -->
           <header class="guide-doc-header">
-            <h1 class="guide-title">Panduan Pengguna iC Game-Z</h1>
+            <h1 class="guide-title">Panduan Pengguna iC GameZ</h1>
             <p class="guide-subtitle">
               Kuasai alur belajar gamifikasi, coding sandbox in-browser, sistem XP & Daily Streak, hingga persiapan teknis tes kerja.
             </p>
@@ -203,7 +203,7 @@ const steps = [
     stageLabel: 'Tahap 2: Navigasi Kurikulum',
     icon: 'fa-solid fa-map-location-dot',
     title: 'Memilih Jalur Belajar (Learning Path)',
-    desc: 'iC Game-Z menyusun kurikulum bertahap agar kamu tidak tersesat di lautan tutorial yang membingungkan.',
+    desc: 'iC GameZ menyusun kurikulum bertahap agar kamu tidak tersesat di lautan tutorial yang membingungkan.',
     checkpoints: [
       'Buka menu Alur Belajar untuk memilih spesialisasi (Frontend, Backend, SQL Database, Python Data, DevOps).',
       'Setiap alur terdiri dari Chapter tematik berjenjang mulai dari level dasar hingga studi kasus industri.',

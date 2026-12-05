@@ -11,7 +11,7 @@ import { validateDom } from '../src/utils/validators/DomValidator.js'
 import { validateSqlResult } from '../src/utils/validators/SqlValidator.js'
 import { validateStdout } from '../src/utils/validators/StdoutValidator.js'
 
-const baseAlurDir = 'd:/Project/Icraft/ic-Game Z - Backend/database/Alur Belajar'
+const baseAlurDir = 'd:/Project/Icraft/ic-GameZ - Backend/database/Alur Belajar'
 const allPaths = fs.readdirSync(baseAlurDir).filter(f => fs.statSync(path.join(baseAlurDir, f)).isDirectory())
 
 console.log('='.repeat(90))

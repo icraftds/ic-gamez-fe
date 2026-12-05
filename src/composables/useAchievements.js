@@ -132,7 +132,7 @@ export function buildMedals(profile, stats) {
         cta: 'Kumpulkan XP'
       },
       pertemanan: {
-        unit: 'teman terhubung di komunitas Game-Z',
+        unit: 'teman terhubung di komunitas GameZ',
         route: '/dashboard',
         cta: 'Cari Teman'
       }
@@ -150,7 +150,7 @@ export function buildMedals(profile, stats) {
         : medal.category === 'streak'
           ? `Belajar dan selesaikan aktivitas minimal ${medal.target} hari berturut-turut tanpa putus.`
           : medal.category === 'pertemanan'
-            ? `Tambahkan dan terima minimal ${medal.target} teman di komunitas Game-Z.`
+            ? `Tambahkan dan terima minimal ${medal.target} teman di komunitas GameZ.`
             : `Selesaikan ${medal.target} ${meta.unit}.`
 
       return {

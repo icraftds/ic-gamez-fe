@@ -2,7 +2,7 @@
   <section class="hero reveal active">
     <template v-if="!showLoggedInHero">
       <h1>
-        IC Game-Z <br /><span class="gradient-text">Level up your Skill!</span>
+        IC GameZ <br /><span class="gradient-text">Level up your Skill!</span>
       </h1>
       <p>
         Ready to Explore?. Selesaikan tantangan algoritma, asah logika Anda, dan

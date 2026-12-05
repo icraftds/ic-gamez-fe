@@ -2,41 +2,45 @@
 // Open Graph/Twitter, and schema.org JSON-LD. Pure functions (unit-tested).
 import { SITE } from './crawlers.js'
 
-const BRAND = 'iC Game-Z'
+const BRAND = 'iC GameZ'
 const OG_IMAGE = '/og-image.png'
 
 const STATIC_META = {
   '/': {
-    title: 'iC Game-Z | Belajar Pemrograman Sambil Bermain — iCraftDS',
+    title: 'iC GameZ | Belajar Pemrograman Sambil Bermain — iCraftDS',
     description: 'Belajar pemrograman dari nol dengan cara seru: learning path terstruktur, editor kode di browser, kuis, tantangan coding, dan leaderboard. Python, JavaScript, SQL, PHP, HTML/CSS.',
   },
   '/learning': {
-    title: 'Learning Path Pemrograman — Python, JavaScript, SQL, PHP | iC Game-Z',
+    title: 'Learning Path Pemrograman — Python, JavaScript, SQL, PHP | iC GameZ',
     description: 'Pilih learning path terstruktur dari dasar pemrograman hingga AI & machine learning. Belajar bertahap dengan materi, kuis, dan latihan kode langsung di browser.',
   },
   '/encyclopedia': {
-    title: 'Ensiklopedia Pemrograman — Konsep Dasar hingga Lanjutan | iC Game-Z',
+    title: 'Ensiklopedia Pemrograman — Konsep Dasar hingga Lanjutan | iC GameZ',
     description: 'Penjelasan konsep pemrograman dalam Bahasa Indonesia: variabel, percabangan, perulangan, fungsi, OOP, struktur data, dan lainnya.',
   },
   '/cheatsheet': {
-    title: 'Cheatsheet Programming & Tools — Git, SQL, Python, Excel | iC Game-Z',
+    title: 'Cheatsheet Programming & Tools — Git, SQL, Python, Excel | iC GameZ',
     description: 'Kumpulan cheatsheet ringkas untuk Git, Docker, SQL, Python, JavaScript, Excel, Figma, dan lainnya. Rujukan cepat untuk developer dan profesional.',
   },
+  '/challenges': {
+    title: 'Tantangan Coding | iC GameZ',
+    description: 'Latih kemampuan pemrograman lewat tantangan coding dan kuis di iC GameZ, langsung dari browser.',
+  },
   '/pricing': {
-    title: 'Harga & Paket PRO | iC Game-Z',
-    description: 'Bandingkan paket gratis dan PRO iC Game-Z. Buka semua learning path, cheatsheet premium, dan fitur belajar lanjutan.',
+    title: 'Harga & Paket PRO | iC GameZ',
+    description: 'Bandingkan paket gratis dan PRO iC GameZ. Buka semua learning path, cheatsheet premium, dan fitur belajar lanjutan.',
   },
   '/leaderboard': {
-    title: 'Leaderboard Coder | iC Game-Z',
-    description: 'Peringkat coder iC Game-Z berdasarkan XP bulanan dan sepanjang masa.',
+    title: 'Leaderboard Coder | iC GameZ',
+    description: 'Peringkat coder iC GameZ berdasarkan XP bulanan dan sepanjang masa.',
   },
-  '/faq': { title: 'FAQ — Pertanyaan Umum | iC Game-Z', description: 'Jawaban atas pertanyaan umum seputar akun, learning path, langganan PRO, dan pembayaran di iC Game-Z.' },
-  '/panduan': { title: 'Panduan Penggunaan | iC Game-Z', description: 'Panduan lengkap menggunakan iC Game-Z: mulai belajar, mengerjakan kuis dan tantangan, serta mengelola akun.' },
-  '/developer': { title: 'Developer | iC Game-Z', description: 'Tim pengembang di balik platform belajar pemrograman iC Game-Z.' },
-  '/tentang-kami': { title: 'Tentang Kami | iC Game-Z', description: 'iC Game-Z dari iCraftDS: platform belajar pemrograman berbasis gamifikasi untuk pelajar Indonesia.' },
-  '/hubungi-kami': { title: 'Hubungi Kami | iC Game-Z', description: 'Hubungi tim iC Game-Z untuk pertanyaan, kerja sama, atau bantuan akun.' },
-  '/kebijakan-privasi': { title: 'Kebijakan Privasi | iC Game-Z', description: 'Kebijakan privasi iC Game-Z: data yang kami kumpulkan dan cara kami melindunginya.' },
-  '/syarat-ketentuan': { title: 'Syarat & Ketentuan | iC Game-Z', description: 'Syarat dan ketentuan penggunaan layanan iC Game-Z.' },
+  '/faq': { title: 'FAQ — Pertanyaan Umum | iC GameZ', description: 'Jawaban atas pertanyaan umum seputar akun, learning path, langganan PRO, dan pembayaran di iC GameZ.' },
+  '/panduan': { title: 'Panduan Penggunaan | iC GameZ', description: 'Panduan lengkap menggunakan iC GameZ: mulai belajar, mengerjakan kuis dan tantangan, serta mengelola akun.' },
+  '/developer': { title: 'Developer | iC GameZ', description: 'Tim pengembang di balik platform belajar pemrograman iC GameZ.' },
+  '/tentang-kami': { title: 'Tentang Kami | iC GameZ', description: 'iC GameZ dari iCraftDS: platform belajar pemrograman berbasis gamifikasi untuk pelajar Indonesia.' },
+  '/hubungi-kami': { title: 'Hubungi Kami | iC GameZ', description: 'Hubungi tim iC GameZ untuk pertanyaan, kerja sama, atau bantuan akun.' },
+  '/kebijakan-privasi': { title: 'Kebijakan Privasi | iC GameZ', description: 'Kebijakan privasi iC GameZ: data yang kami kumpulkan dan cara kami melindunginya.' },
+  '/syarat-ketentuan': { title: 'Syarat & Ketentuan | iC GameZ', description: 'Syarat dan ketentuan penggunaan layanan iC GameZ.' },
 }
 
 export const escapeHtml = (value) =>
@@ -53,8 +57,10 @@ const clip = (value, max = 160) => {
 const jsonLd = (data) => `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`
 
 const organization = (origin) => ({
+  '@id': `${origin}/#organization`,
   '@type': 'Organization',
   name: BRAND,
+  alternateName: 'iC Game-Z',
   url: `${origin}/`,
   logo: `${origin}/favicon.png`,
   parentOrganization: { '@type': 'Organization', name: 'iCraftDS' },
@@ -107,6 +113,8 @@ export function pageMeta(page, origin) {
           headline: clean(t.title),
           description: clip(t.subtitle || t.content, 300),
           url: `${origin}/encyclopedia/${t.slug}`,
+          mainEntityOfPage: `${origin}/encyclopedia/${t.slug}`,
+          image: `${origin}${OG_IMAGE}`,
           inLanguage: 'id',
           ...(t.updated_at ? { dateModified: t.updated_at } : {}),
           ...(t.category ? { proficiencyLevel: clean(t.category) } : {}),
@@ -135,7 +143,7 @@ export function pageMeta(page, origin) {
   const schema = page.url === '/'
     ? [
         { '@context': 'https://schema.org', ...organization(origin) },
-        { '@context': 'https://schema.org', '@type': 'WebSite', name: BRAND, url: `${origin}/`, inLanguage: 'id' },
+        { '@context': 'https://schema.org', '@type': 'WebSite', name: BRAND, alternateName: 'iC Game-Z', url: `${origin}/`, inLanguage: 'id' },
       ]
     : [breadcrumbs(origin, [['Beranda', '/'], [page.page?.title || BRAND, page.url]])]
   return { ...meta, ogType: 'website', schema }

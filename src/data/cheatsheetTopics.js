@@ -1,6 +1,6 @@
 /**
  * Cheatsheet Topics & Formulas Search Index
- * Detailed topics, formulas, syntax, and descriptions for all 24 Game-Z Cheatsheet modules.
+ * Detailed topics, formulas, syntax, and descriptions for all 24 GameZ Cheatsheet modules.
  * Powers deep keyword search (e.g. "Count", "Vlookup", "Chmod", "JWT", etc.) with live preview snippets.
  */
 

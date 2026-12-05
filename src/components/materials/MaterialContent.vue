@@ -170,7 +170,7 @@
             </div>
             <div>
               <strong>Lanjutkan ke Mode Praktik & Kuis</strong>
-              <p>Terapkan materi "{{ lesson.title }}" langsung di editor interaktif Game-Z untuk meraih XP & iCoinZ.</p>
+              <p>Terapkan materi "{{ lesson.title }}" langsung di editor interaktif GameZ untuk meraih XP & iCoinZ.</p>
             </div>
           </div>
           <button type="button" class="btn-workspace-link" @click="goToWorkspace">

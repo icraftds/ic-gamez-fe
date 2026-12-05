@@ -6,9 +6,9 @@
       <!-- 0. Top Navigation -->
       <div class="about-top-nav">
         <div class="top-nav-left">
-          <router-link to="/" class="brand-link" title="Beranda iC Game-Z">
-            <img src="/images/logo-gamez-light.webp" alt="iC Game-Z" class="brand-logo-img logo-light" />
-            <img src="/images/logo-gamez-dark.webp" alt="iC Game-Z" class="brand-logo-img logo-dark" />
+          <router-link to="/" class="brand-link" title="Beranda iC GameZ">
+            <img src="/images/logo-gamez-light.webp" alt="iC GameZ" class="brand-logo-img logo-light" />
+            <img src="/images/logo-gamez-dark.webp" alt="iC GameZ" class="brand-logo-img logo-dark" />
           </router-link>
           <span class="nav-sep">/</span>
           <div class="nav-breadcrumbs">
@@ -28,7 +28,7 @@
 
       <!-- Hero Header -->
       <header class="about-header">
-        <h1 class="about-title">Tentang iC Game-Z & PT. Nirmala Kreasi Bersama</h1>
+        <h1 class="about-title">Tentang iC GameZ & PT. Nirmala Kreasi Bersama</h1>
         <p class="about-subtitle">
           Mendobrak cara lama belajar coding yang kaku. Mengubah kerumitan sintaks menjadi petualangan gamifikasi yang seru, interaktif, dan terarah menuju kesiapan karir industri nyata.
         </p>
@@ -58,19 +58,19 @@
       <section class="about-story-card">
         <div class="story-header">
           <span class="story-kicker">FILOSOFI & MISI</span>
-          <h2>Mengapa Kami Membangun iC Game-Z?</h2>
+          <h2>Mengapa Kami Membangun iC GameZ?</h2>
         </div>
         <div class="story-paragraphs">
           <p>
             Banyak orang bermimpi menjadi software engineer, data analyst, atau web developer. Namun di tengah jalan, lebih dari <strong>70% pemula menyerah</strong> karena tutorial video satu arah yang membosankan, frustrasi saat instalasi compiler lokal yang rumit, dan minimnya feedback saat kode mengalami error.
           </p>
           <p>
-            Diinisiasi oleh <strong>PT. Nirmala Kreasi Bersama</strong> melalui unit teknologi <strong>iCraft Digital Service</strong>, kami merancang <strong>iC Game-Z</strong> dengan keyakinan kuat bahwa <em>"Belajar coding harus semenyenangkan dan se-adiktif bermain game RPG"</em>. Setiap sintaks yang kamu pelajari langsung dipraktikkan di code sandbox browser, setiap baris kode diuji secara instan oleh test runner otomatis, dan setiap tantangan yang berhasil diselesaikan diganjar dengan XP, kenaikan level, dan apresiasi nyata.
+            Diinisiasi oleh <strong>PT. Nirmala Kreasi Bersama</strong> melalui unit teknologi <strong>iCraft Digital Service</strong>, kami merancang <strong>iC GameZ</strong> dengan keyakinan kuat bahwa <em>"Belajar coding harus semenyenangkan dan se-adiktif bermain game RPG"</em>. Setiap sintaks yang kamu pelajari langsung dipraktikkan di code sandbox browser, setiap baris kode diuji secara instan oleh test runner otomatis, dan setiap tantangan yang berhasil diselesaikan diganjar dengan XP, kenaikan level, dan apresiasi nyata.
           </p>
         </div>
       </section>
 
-      <!-- 4 Core Pillars of iC Game-Z -->
+      <!-- 4 Core Pillars of iC GameZ -->
       <section class="pillars-section">
         <div class="section-heading-center">
           <h2>4 Pilar Fondasi Pembelajaran</h2>

@@ -62,7 +62,7 @@
         </div>
         <div class="toc-practice-copy">
           <strong>Siap Praktik?</strong>
-          <p>Uji pemahamanmu langsung di editor interaktif & kuis Game-Z.</p>
+          <p>Uji pemahamanmu langsung di editor interaktif & kuis GameZ.</p>
         </div>
         <button type="button" class="toc-practice-btn" @click="$emit('open-workspace')">
           <span>Buka Workspace</span>

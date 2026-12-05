@@ -1,5 +1,5 @@
 /**
- * Authentic brand colors and icons for IC Game-Z learning paths.
+ * Authentic brand colors and icons for IC GameZ learning paths.
  * Reflects genuine ecosystem branding (e.g. Laravel Red, React Cyan, Node Green, etc.)
  * rather than forcing yellow/amber on PRO paths.
  */

@@ -1,17 +1,17 @@
-# Product Requirements Document (PRD) - IC Game Z Backend (Monolith Payment)
+# Product Requirements Document (PRD) - IC GameZ Backend (Monolith Payment)
 
 ## 1. Ringkasan Eksekutif
-Dalam pendekatan **Monolith**, fitur *Payment Gateway* (integrasi Pakasir v2) akan dilebur secara langsung ke dalam sistem *Backend IC Game Z*. Tidak ada server atau repositori microservice yang terpisah. 
+Dalam pendekatan **Monolith**, fitur *Payment Gateway* (integrasi Pakasir v2) akan dilebur secara langsung ke dalam sistem *Backend IC GameZ*. Tidak ada server atau repositori microservice yang terpisah. 
 
 ## 2. Tujuan
 - Mempercepat fase rilis (*Go-to-Market*) karena tidak perlu menyiapkan komunikasi antar server dan infrastruktur terpisah.
-- Semua logika pembayaran, pengecekan *rate-limit*, dan penyimpanan *webhook* ditangani dalam satu basis kode Laravel IC Game Z.
+- Semua logika pembayaran, pengecekan *rate-limit*, dan penyimpanan *webhook* ditangani dalam satu basis kode Laravel IC GameZ.
 
 ## 3. Ruang Lingkup Fitur (Backend)
 1. **Pusat Pembayaran (Pakasir Service)**
    - Sebuah class `PakasirService` di `app/Services/` yang bertugas memanggil API v2 Pakasir secara langsung (`create-transaction`, `transaction-status`, `payment-fee`).
 2. **Penyimpanan Transaksi Lokal**
-   - Penambahan tabel `transactions` di *database* utama IC Game Z. 
+   - Penambahan tabel `transactions` di *database* utama IC GameZ. 
    - Transaksi terhubung langsung dengan relasi tabel `users` (sehingga tidak butuh *app_source* seperti di microservice).
 3. **Penerima Webhook Langsung**
    - Endpoint `POST /api/v1/webhooks/pakasir` yang memvalidasi *X-Secret*.

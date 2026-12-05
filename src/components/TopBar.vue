@@ -5,7 +5,7 @@
         </router-link>
         <div class="problem-info">
             <span>{{ title }}</span>
-            <span class="badge">IC Game-Z</span>
+            <span class="badge">IC GameZ</span>
             <span class="badge time-badge" v-if="store.mode === 'speedrun'">
                 <i class="fa-solid fa-stopwatch"></i> {{ formattedTime }}
             </span>

@@ -6,9 +6,9 @@
       <!-- 0. Top Navigation -->
       <div class="privacy-top-nav">
         <div class="top-nav-left">
-          <router-link to="/" class="brand-link" title="Beranda iC Game-Z">
-            <img src="/images/logo-gamez-light.webp" alt="iC Game-Z" class="brand-logo-img logo-light" />
-            <img src="/images/logo-gamez-dark.webp" alt="iC Game-Z" class="brand-logo-img logo-dark" />
+          <router-link to="/" class="brand-link" title="Beranda iC GameZ">
+            <img src="/images/logo-gamez-light.webp" alt="iC GameZ" class="brand-logo-img logo-light" />
+            <img src="/images/logo-gamez-dark.webp" alt="iC GameZ" class="brand-logo-img logo-dark" />
           </router-link>
           <span class="nav-sep">/</span>
           <div class="nav-breadcrumbs">
@@ -106,7 +106,7 @@
         <main class="privacy-main-stream">
           <!-- Document Header -->
           <header class="privacy-doc-header">
-            <h1 class="privacy-title">Kebijakan Privasi iC Game-Z</h1>
+            <h1 class="privacy-title">Kebijakan Privasi iC GameZ</h1>
             <p class="privacy-meta-date">
               Terakhir Diperbarui: <strong>10 November 2026</strong> &middot; Berlaku Efektif untuk Seluruh Layanan PT. Nirmala Kreasi Bersama
             </p>
@@ -192,7 +192,7 @@
               <div class="article-body">
                 <p>Data yang dikumpulkan dipergunakan semata-mata untuk tujuan:</p>
                 <ul class="policy-bullets">
-                  <li>Menyediakan, mengelola, dan memelihara seluruh fitur interaktif di platform iC Game-Z.</li>
+                  <li>Menyediakan, mengelola, dan memelihara seluruh fitur interaktif di platform iC GameZ.</li>
                   <li>Menghitung perolehan XP, level kemajuan coder, dan menampilkan peringkat leaderboard yang adil.</li>
                   <li>Memproses transaksi pembayaran paket langganan secara instan melalui sistem QRIS resmi.</li>
                   <li>Mengirimkan notifikasi penting terkait keamanan akun, bukti pembayaran invoice, pembaruan kurikulum, dan pengingat streak harian.</li>
@@ -260,7 +260,7 @@
                 <h2>Kebijakan Cookies & Local Storage</h2>
               </div>
               <div class="article-body">
-                <p>iC Game-Z menggunakan cookies dan penyimpanan lokal peramban (localStorage) untuk:</p>
+                <p>iC GameZ menggunakan cookies dan penyimpanan lokal peramban (localStorage) untuk:</p>
                 <ul class="policy-bullets">
                   <li>Menjaga status sesi login Anda agar tidak perlu memasukkan email dan password berulang kali.</li>
                   <li>Menyimpan preferensi mode tampilan visual (Dark Mode vs Light Mode).</li>

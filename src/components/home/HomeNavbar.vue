@@ -4,8 +4,8 @@
       <!-- 1. Floating Logo Capsule (Left) -->
       <div class="nav-capsule nav-logo-capsule">
         <router-link to="/" class="logo-link">
-          <img src="/images/logo-gamez-light.webp" alt="IC Game Z" width="735" height="200" class="logo-text-img logo-light" />
-          <img src="/images/logo-gamez-dark.webp" alt="IC Game Z" width="832" height="200" class="logo-text-img logo-dark" />
+          <img src="/images/logo-gamez-light.webp" alt="IC GameZ" width="735" height="200" class="logo-text-img logo-light" />
+          <img src="/images/logo-gamez-dark.webp" alt="IC GameZ" width="832" height="200" class="logo-text-img logo-dark" />
         </router-link>
       </div>
 

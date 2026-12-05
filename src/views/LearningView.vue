@@ -18,7 +18,7 @@
             <i class="fa-solid fa-book-bookmark"></i> Ensiklopedia
           </button>
           <button class="cheatsheet-btn" @click="$router.push('/cheatsheet')">
-            <i class="fa-solid fa-bolt"></i> Game Z Cheatsheet
+            <i class="fa-solid fa-bolt"></i> GameZ Cheatsheet
           </button>
         </div>
       </div>

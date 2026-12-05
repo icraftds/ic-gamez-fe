@@ -19,7 +19,11 @@
       </div>
       
       <div class="path-content">
-        <h3 class="title">{{ path.title }}</h3>
+        <h3 class="title">
+          <!-- Real <a href> so crawlers can reach each learning path -->
+          <router-link v-if="!path.isLocked && !path.is_locked" :to="`/learning/${path.slug || path.id}`" class="card-title-link" @click.stop>{{ path.title }}</router-link>
+          <template v-else>{{ path.title }}</template>
+        </h3>
         <p class="desc">{{ path.description }}</p>
       </div>
       
@@ -76,5 +80,9 @@ const pathIcon = computed(() => {
   return getPathIconClass(props.path)
 })
 </script>
+
+<style scoped>
+.card-title-link { color: inherit; text-decoration: none; }
+</style>
 
 <style scoped src="../../assets/css/components/learning/PathCard.css"></style>

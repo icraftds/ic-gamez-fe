@@ -363,7 +363,7 @@ const getCategoryLabel = (category) => {
                 <i class="fa-solid fa-shield-halved"></i>
               </div>
               <div class="sender-info">
-                <span class="sender-name">Admin System IC Game-Z</span>
+                <span class="sender-name">Admin System IC GameZ</span>
                 <span class="sender-date">{{ formatFullDate(selectedNotif.created_at) }}</span>
               </div>
             </div>

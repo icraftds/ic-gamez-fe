@@ -32,7 +32,7 @@ test('llms.txt is a Markdown index following llmstxt.org structure', () => {
     sections: [{ topics: [{ slug: 'variabel', title: 'Variabel & Tipe Data', subtitle: 'Memori' }] }],
   })
 
-  assert.match(txt, /^# iC Game-Z\n\n> /)
+  assert.match(txt, /^# iC GameZ\n\n> /)
   assert.ok(txt.includes(`- [Dasar Python](${ORIGIN}/learning/dasar-python): Sintaks dasar (PRO)`))
   assert.ok(txt.includes(`- [Variabel & Tipe Data](${ORIGIN}/encyclopedia/variabel): Memori`))
   assert.ok(txt.includes(`${ORIGIN}/llms-full.txt`))
