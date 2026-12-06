@@ -20,7 +20,7 @@
               <i class="fa-solid fa-coins prize-icon silver"></i>
             </div>
             <div class="prize-subtext-container">
-              <p class="prize-subtext"><i class="fa-solid fa-money-bills"></i> Uang Tunai Jutaan Rupiah</p>
+              <p class="prize-subtext"><i class="fa-solid fa-coins"></i> Hadiah Utama iCoinZ Eksklusif</p>
               <p class="prize-subtext"><i class="fa-solid fa-certificate"></i> Sertifikat Eksklusif iCraft</p>
               <p class="prize-subtext"><i class="fa-solid fa-handshake"></i> Slot Internship di iCraft</p>
             </div>

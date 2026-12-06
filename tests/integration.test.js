@@ -236,6 +236,7 @@ test('P0-4 & P0-3: JS runner supports top-level await, custom input const, and m
   const { runJavascript } = await import('../src/utils/runners/javascriptRunner.js')
   const { validateStdout } = await import('../src/utils/validators/StdoutValidator.js')
   const { validateDom } = await import('../src/utils/validators/DomValidator.js')
+  const { runAntiCheatChecks, stripStringLiterals } = await import('../src/utils/validators/AntiCheatValidator.js')
   const { extractTestCases, extractTestInput, parsePracticeData, serializeTestInput, stripCommentsByLanguage } = await import('../src/utils/runners/testInputHelper.js')
 
   // Top-level async/await (e.g. Alur 13 3.1)
@@ -259,27 +260,21 @@ test('P0-4 & P0-3: JS runner supports top-level await, custom input const, and m
   assert.equal(validateStdout([{ type: 'log', text: 'Mobil Toyota siap digunakan' }], '"Mobil Toyota siap digunakan"'), true)
 
   // Hidden test case validator rejects hardcoded solutions without leaking hidden expected output (P0-3)
-  const { runValidation } = load('../src/utils/validators/index.js', 'runValidation', {
-    validateStdout,
-    validateSqlResult: async () => true,
-    validateDom,
-    extractTestCases,
-    stripCommentsByLanguage,
-    executeCode: async (lang, code, ctx) => runJavascript(code, ctx),
-  })
+  const { runValidation } = await import('../src/utils/validators/index.js')
   const cases = [
     { input: '[7, 2, 9, 4, 1]', expected_output: '[1, 2, 4, 7, 9]', is_hidden: false },
     { input: '[5, 3, 8]', expected_output: '[3, 5, 8]', is_hidden: true },
   ]
   const hardcodedCode = 'console.log([1, 2, 4, 7, 9]);'
   const firstRunOutput = await runJavascript(hardcodedCode, { test_cases: [cases[0]] })
-  const hardcodedPassed = await runValidation('stdout', cases, firstRunOutput, hardcodedCode, { language: 'javascript' })
+  const jsExecOpt = { executeCode: async (lang, code, ctx) => runJavascript(code, ctx) }
+  const hardcodedPassed = await runValidation('stdout', cases, firstRunOutput, hardcodedCode, { language: 'javascript' }, jsExecOpt)
   assert.equal(hardcodedPassed, false)
   assert.equal(firstRunOutput.some(e => e.type === 'error' && /hidden test case/i.test(e.text) && !e.text.includes('[3, 5, 8]')), true)
 
   const dynamicCode = 'function bubbleSort(arr) { return [...arr].sort((a, b) => a - b); }\nconsole.log(JSON.stringify(bubbleSort(input)));'
   const dynamicFirstOutput = await runJavascript(dynamicCode, { test_cases: [cases[0]] })
-  const dynamicPassed = await runValidation('stdout', cases, dynamicFirstOutput, dynamicCode, { language: 'javascript' })
+  const dynamicPassed = await runValidation('stdout', cases, dynamicFirstOutput, dynamicCode, { language: 'javascript' }, jsExecOpt)
   assert.equal(dynamicPassed, true)
 
   // Python runner auto-invokes solve/function_name & avoids clobbering input() calls

@@ -1,8 +1,8 @@
-import { runHtml } from './htmlRunner'
-import { runSql } from './sqlRunner'
-import { runPython } from './pythonRunner'
-import { runPhp } from './phpRunner'
-import { runJavascript } from './javascriptRunner'
+import { runHtml } from './htmlRunner.js'
+import { runSql } from './sqlRunner.js'
+import { runPython } from './pythonRunner.js'
+import { runPhp } from './phpRunner.js'
+import { runJavascript } from './javascriptRunner.js'
 
 /**
  * Dispatcher untuk mengeksekusi kode berdasarkan bahasa pemrograman.

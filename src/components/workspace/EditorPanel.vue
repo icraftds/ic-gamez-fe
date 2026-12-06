@@ -55,8 +55,8 @@ import CodeEditor from '../common/CodeEditor.vue'
 
 defineEmits(['run', 'submit'])
 
-// Sementara dimatikan selama masa testing; ubah ke true saat siap mengaktifkan proteksi paste
-const ENABLE_CHALLENGE_ANTI_PASTE = false
+// Proteksi anti-paste aktif untuk tantangan berbatas waktu (Daily Speedrun & Weekly)
+const ENABLE_CHALLENGE_ANTI_PASTE = true
 
 const store = useChallengeStore()
 

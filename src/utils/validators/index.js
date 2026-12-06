@@ -131,7 +131,7 @@ export async function runValidation(validationType, testCases, runnerOutputArray
   const lessonLanguage = String(lesson?.language || 'javascript').toLowerCase();
 
   if (testCases.length > 1 && usesStdoutExecution && PER_CASE_RUNNABLE_LANGUAGES.has(lessonLanguage)) {
-    const { executeCode } = await import('../runners/index.js');
+    const executeCode = options.executeCode || (await import('../runners/index.js')).executeCode;
     for (let i = 1; i < testCases.length; i++) {
       const tc = testCases[i];
       let caseOutput = [];
