@@ -8,7 +8,7 @@
         <div class="weekly-header-desc">
           <div
             class="weekly-desc-html"
-            v-html="currentEvent.description || '<p>Tantangan penentu posisi Top 1 dan Top 2 bulanan di papan Top Crafterz.</p>'"
+            v-html="currentEvent.description || '<p>Tantangan mingguan berhadiah Akun Pro Gratis untuk Juara 1 tercepat dan penentu posisi Top 3 Bulanan Top Crafterz.</p>'"
           ></div>
           <router-link to="/faq" class="weekly-faq-link">Lihat ketentuan hadiah di FAQ &rarr;</router-link>
         </div>
@@ -23,7 +23,7 @@
             <div class="reward-details">
               <span class="reward-subtitle"><i class="fa-solid fa-star"></i> WEEKLY GRAND PRIZE</span>
               <h3 class="reward-title">{{ formattedPrize }}</h3>
-              <p class="reward-desc">Tuntaskan semua stage minggu ini untuk mengunci posisi Top 1 &amp; Top 2 bulanan pada leaderboard Top Crafterz!</p>
+              <p class="reward-desc">Jadilah Juara 1 tercepat dari akumulasi 2 Weekly untuk meraih <strong>Akun Pro Gratis</strong> sekaligus kejar hadiah Top 3 Bulanan Top Crafterz (50.000 / 35.000 / 20.000 iCoinZ)!</p>
             </div>
           </div>
         </div>

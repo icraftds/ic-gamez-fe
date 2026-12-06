@@ -706,7 +706,7 @@ const faqs = [
     answerHtml: `
       <p>Seluruh tantangan yang kamu selesaikan otomatis diakumulasikan ke leaderboard <strong>Top Crafterz</strong> berdasarkan <em>jumlah tantangan lolos terbanyak</em> lalu <em>total waktu tercepat</em>.</p>
 
-      <p><strong>1. Hadiah Daily Challenge (Otomatis ke Kotak Pesan setelah 21:00 WIB):</strong></p>
+      <p><strong>1. Hadiah Daily Challenge (Otomatis ke Kotak Pesan setelah 21:00 WIB — tanpa Akun Pro):</strong></p>
       <ul>
         <li><strong>Juara 1 (Tercepat):</strong> <strong>1 Kupon Diskon Rp 14.000</strong> (kode unik 1x pakai untuk paket Pro/Expert di <code>/pricing</code>) + <strong>5.000 iCoinZ</strong>.</li>
         <li><strong>Juara 2:</strong> <strong>1 Kupon Diskon Rp 14.000</strong> (kode unik 1x pakai di <code>/pricing</code>).</li>
@@ -716,16 +716,19 @@ const faqs = [
 
       <p><strong>2. Hadiah Weekly Challenge (Akumulasi 2 Pengerjaan Weekly):</strong></p>
       <ul>
-        <li><strong>Akun Pro Gratis (Khusus Top 1):</strong> Pemenang Weekly diakumulasikan dari <strong>2 pengerjaan Weekly Challenge</strong> (diurutkan berdasarkan jumlah Weekly lolos terbanyak lalu total waktu tercepat). Hanya <strong>Top 1 di Leaderboard Weekly</strong> yang berhak menerima <strong>Akun Pro Gratis</strong> (diproses oleh Admin).</li>
-        <li><strong>Penentu Top 1 &amp; Top 2 Bulanan:</strong> Menuntaskan Weekly Challenge juga menjadi penentu utama untuk mengunci posisi <strong>Top 1 dan Top 2</strong> pada papan <strong>Top Crafterz</strong> bulan tersebut.</li>
+        <li><strong>Akun Pro Gratis (Khusus Juara 1 Tercepat):</strong> Pemenang Weekly diakumulasikan dari <strong>2 pengerjaan Weekly Challenge</strong> (diurutkan berdasarkan jumlah Weekly lolos terbanyak lalu total waktu tercepat). <strong>Juara 1 (tercepat pertama)</strong> berhak menerima <strong>Akun Pro Gratis</strong> (diproses oleh Admin).</li>
+        <li><strong>Penentu Peringkat Bulanan:</strong> Menuntaskan Weekly Challenge juga memperbesar peluangmu menembus <strong>Top 3 Bulanan</strong> di papan <strong>Top Crafterz</strong>.</li>
       </ul>
 
-      <p><strong>3. Hadiah Utama Berupa Uang (Khusus Top 1 Bulanan):</strong></p>
+      <p><strong>3. Hadiah Bulanan Leaderboard Top Crafterz (Top 3 Bulanan):</strong></p>
       <ul>
-        <li>Hadiah uang tunai hanya diberikan kepada peserta yang berhasil menjadi <strong>Top 1 akumulasi selama bulan tersebut</strong> di papan <strong>Top Crafterz</strong> (maksimal 2x periode hadiah utama dalam sebulan).</li>
+        <li><strong>Juara 1 Bulanan:</strong> <strong>50.000 iCoinZ</strong>.</li>
+        <li><strong>Juara 2 Bulanan:</strong> <strong>35.000 iCoinZ</strong>.</li>
+        <li><strong>Juara 3 Bulanan:</strong> <strong>20.000 iCoinZ</strong>.</li>
       </ul>
+      <p><em>Catatan: Hadiah bulanan saat ini disalurkan dalam bentuk <strong>iCoinZ</strong> (belum berupa giveaway uang tunai selama jumlah pengguna aktif belum mencapai 100 pengguna).</em></p>
     `,
-    tip: 'Cek Kotak Pesan (/notifications) setelah pukul 21:00 WIB untuk mengklaim Kupon Rp 14.000 atau 5.000 iCoinZ jika kamu masuk Top 3 Daily Challenge!'
+    tip: 'Cek Kotak Pesan (/notifications) setelah pukul 21:00 WIB untuk mengklaim hadiah Top 3 Daily Challenge, atau kejar Top 1 Weekly untuk Akun Pro Gratis dan Top 3 Bulanan hingga 50.000 iCoinZ!'
   }
 ]
 

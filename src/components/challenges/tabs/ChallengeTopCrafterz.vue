@@ -4,6 +4,7 @@
       <h2>Leaderboard <span class="gradient-text">Top Crafterz</span></h2>
       <p>
         Peringkat akumulasi seluruh tantangan berdasarkan konsistensi jumlah tantangan lolos dan total waktu tercepat.
+        Hadiah Bulanan: <strong>#1 50.000 iCoinZ</strong> &middot; <strong>#2 35.000 iCoinZ</strong> &middot; <strong>#3 20.000 iCoinZ</strong>.
         <router-link to="/faq" class="tc-faq-link">Lihat aturan hadiah di FAQ &rarr;</router-link>
       </p>
 
