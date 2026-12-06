@@ -704,33 +704,28 @@ const faqs = [
     icon: 'fa-solid fa-crown',
     question: 'Bagaimana sistem hadiah Daily Challenge, Weekly Challenge, dan Leaderboard Top Crafterz?',
     answerHtml: `
-      <p>Seluruh tantangan yang kamu selesaikan (Senin–Minggu) otomatis diakumulasikan ke leaderboard <strong>Top Crafterz</strong> berdasarkan <em>jumlah tantangan lolos terbanyak</em> lalu <em>total waktu tercepat</em>.</p>
+      <p>Seluruh tantangan yang kamu selesaikan otomatis diakumulasikan ke leaderboard <strong>Top Crafterz</strong> berdasarkan <em>jumlah tantangan lolos terbanyak</em> lalu <em>total waktu tercepat</em>.</p>
 
-      <p><strong>1. Hadiah Daily Challenge (Untuk Urutan 1, 2, dan 3):</strong></p>
+      <p><strong>1. Hadiah Daily Challenge (Otomatis ke Kotak Pesan setelah 21:00 WIB):</strong></p>
       <ul>
-        <li><strong>Akun Pro Gratis:</strong> Membuka akses penuh fitur Pro (<em>Unlimited Energy</em>, seluruh alur belajar, &amp; tantangan premium).</li>
-        <li><strong>Kupon Diskon:</strong> Kode voucher potongan harga yang dapat digunakan saat checkout Paket <em>Pro</em> atau <em>Expert</em> di halaman <code>/pricing</code>.</li>
-        <li><strong>10.000 iCoinZ:</strong> Koin reward di iC Wallet yang bisa dibelanjakan di <em>GameZ Shop</em> untuk membeli <em>Energy Refill</em> maupun <em>Avatar Border</em> eksklusif.</li>
+        <li><strong>Juara 1 (Tercepat):</strong> <strong>1 Kupon Diskon Rp 14.000</strong> (kode unik 1x pakai untuk paket Pro/Expert di <code>/pricing</code>) + <strong>5.000 iCoinZ</strong>.</li>
+        <li><strong>Juara 2:</strong> <strong>1 Kupon Diskon Rp 14.000</strong> (kode unik 1x pakai di <code>/pricing</code>).</li>
+        <li><strong>Juara 3:</strong> <strong>5.000 iCoinZ</strong> (bisa langsung diklaim ke iC Wallet untuk beli <em>Energy Refill</em> atau <em>Avatar Border</em> di <em>GameZ Shop</em>).</li>
+        <li><strong>Peserta Lolos Lainnya (Peringkat 4+):</strong> Mendapatkan <strong>+50 XP</strong> serta catatan akumulasi peringkat <strong>Top Crafterz</strong>.</li>
       </ul>
 
-      <p><strong>Cara Klaim Hadiah Akun Pro (Proses Manual Admin):</strong></p>
+      <p><strong>2. Hadiah Weekly Challenge (Akumulasi 2 Pengerjaan Weekly):</strong></p>
       <ul>
-        <li>Pastikan namamu tercatat pada urutan pemenang Daily Challenge hari tersebut.</li>
-        <li>Upload <strong>Instagram Story</strong> (screenshot hasil kemenangan/peringkatmu) dan tag akun resmi <em>iC GameZ / iCraft</em>.</li>
-        <li>Kirim bukti IG Story beserta email akunmu ke Admin melalui halaman <code>/hubungi-kami</code> untuk aktivasi Akun Pro secara manual.</li>
+        <li><strong>Akun Pro Gratis (Khusus Top 1):</strong> Pemenang Weekly diakumulasikan dari <strong>2 pengerjaan Weekly Challenge</strong> (diurutkan berdasarkan jumlah Weekly lolos terbanyak lalu total waktu tercepat). Hanya <strong>Top 1 di Leaderboard Weekly</strong> yang berhak menerima <strong>Akun Pro Gratis</strong> (diproses oleh Admin).</li>
+        <li><strong>Penentu Top 1 &amp; Top 2 Bulanan:</strong> Menuntaskan Weekly Challenge juga menjadi penentu utama untuk mengunci posisi <strong>Top 1 dan Top 2</strong> pada papan <strong>Top Crafterz</strong> bulan tersebut.</li>
       </ul>
 
-      <p><strong>2. Hadiah Utama Berupa Uang (Khusus Top 1 Bulanan):</strong></p>
+      <p><strong>3. Hadiah Utama Berupa Uang (Khusus Top 1 Bulanan):</strong></p>
       <ul>
         <li>Hadiah uang tunai hanya diberikan kepada peserta yang berhasil menjadi <strong>Top 1 akumulasi selama bulan tersebut</strong> di papan <strong>Top Crafterz</strong> (maksimal 2x periode hadiah utama dalam sebulan).</li>
       </ul>
-
-      <p><strong>3. Peran Weekly Challenge:</strong></p>
-      <ul>
-        <li><strong>Weekly Challenge</strong> (durasi aktif 3 hari dengan jeda 1 hari) menjadi <strong>penentu utama</strong> apakah peserta berhasil mengunci posisi <strong>Top 1 dan Top 2</strong> pada akhir periode bulan tersebut.</li>
-      </ul>
     `,
-    tip: 'Rutin selesaikan Daily Challenge (07:00–21:00 WIB) untuk menjaga akumulasi, lalu maksimalkan Weekly Challenge agar posisi Top 1 atau Top 2 kamu tidak tergeser.'
+    tip: 'Cek Kotak Pesan (/notifications) setelah pukul 21:00 WIB untuk mengklaim Kupon Rp 14.000 atau 5.000 iCoinZ jika kamu masuk Top 3 Daily Challenge!'
   }
 ]
 

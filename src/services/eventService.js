@@ -27,6 +27,11 @@ export const EventService = {
     return api.get('/events/daily/leaderboard');
   },
 
+  // Klasemen Akumulasi 2 Pengerjaan Weekly Challenge (Top 1 = Akun Pro)
+  getWeeklyLeaderboard() {
+    return api.get('/events/weekly/leaderboard');
+  },
+
   // Klasemen Akumulasi Top Crafterz (Daily + Weekly + Annual)
   getTopCrafterz(period = 'all') {
     return api.get('/events/top-crafterz', { params: { period } });

@@ -114,6 +114,49 @@
             <p>Belum ada soal mingguan yang aktif.</p>
           </div>
         </div>
+
+        <!-- Leaderboard Akumulasi 2 Weekly (Top 1 = Akun Pro Gratis) -->
+        <div class="weekly-leaderboard-card">
+          <div class="wl-header">
+            <div>
+              <h3><i class="fa-solid fa-ranking-star"></i> Leaderboard Akumulasi Weekly (2 Wave)</h3>
+              <p>Pemenang <strong>Akun Pro Gratis</strong> diambil dari <strong>Top 1</strong> akumulasi 2 pengerjaan Weekly Challenge (lolos terbanyak lalu total waktu tercepat).</p>
+            </div>
+            <span class="wl-badge"><i class="fa-solid fa-crown"></i> Top 1 = Akun Pro</span>
+          </div>
+
+          <div v-if="weeklyLeaderboard.length > 0" class="wl-list">
+            <div
+              v-for="row in weeklyLeaderboard"
+              :key="row.user.id"
+              class="wl-row"
+              :class="{ 'is-top1': row.rank === 1 }"
+            >
+              <div class="wl-rank">
+                <i v-if="row.rank === 1" class="fa-solid fa-crown"></i>
+                <span v-else>#{{ row.rank }}</span>
+              </div>
+              <img
+                :src="row.user.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(row.user.name || 'U')}&background=random`"
+                class="wl-avatar"
+                :alt="row.user.name"
+              />
+              <div class="wl-user">
+                <div class="wl-name">
+                  {{ row.user.name }}
+                  <span v-if="row.rank === 1" class="wl-pro-pill">Kandidat Akun Pro</span>
+                </div>
+                <div class="wl-meta">
+                  <span><i class="fa-solid fa-layer-group"></i> {{ row.weekly_completed }}/2 Weekly Lolos</span>
+                  <span><i class="fa-solid fa-stopwatch"></i> {{ formatDuration(row.total_duration_sec) }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div v-else class="wl-empty">
+            <p>Belum ada peserta yang menyelesaikan Weekly Challenge periode ini. Jadilah yang tercepat untuk mengunci Top 1 Akun Pro!</p>
+          </div>
+        </div>
       </div>
     </div>
     
@@ -180,6 +223,7 @@ const { isPremiumUser } = useUserAccount();
 
 const currentEvent = ref(null);
 const challenges = ref([]);
+const weeklyLeaderboard = ref([]);
 const isSubmitting = ref(false);
 const showPremiumModal = ref(false);
 const userStatus = ref(null);
@@ -291,6 +335,23 @@ const openTask = (task) => {
   }
 };
 
+const fetchWeeklyLeaderboard = async () => {
+  try {
+    const res = await EventService.getWeeklyLeaderboard();
+    weeklyLeaderboard.value = res.data?.data?.leaderboard || [];
+  } catch {
+    weeklyLeaderboard.value = [];
+  }
+};
+
+const formatDuration = (sec) => {
+  const s = Number(sec || 0);
+  if (!s) return '—';
+  const m = Math.floor(s / 60);
+  const rem = s % 60;
+  return m > 0 ? `${m}m ${String(rem).padStart(2, '0')}d` : `${rem} detik`;
+};
+
 const claimWeeklyReward = async () => {
   if (progressPercentage.value < 100) return;
   isSubmitting.value = true;
@@ -299,8 +360,9 @@ const claimWeeklyReward = async () => {
       const durationSec = recordedWeeklyDurationSec.value;
       const attempts = Math.max(1, parseInt(localStorage.getItem(`weekly_attempts_${currentEvent.value.id}`) || '1', 10) || 1);
       await EventService.submitWeekly(currentEvent.value.id, durationSec, attempts);
-      showToast('Selamat! Partisipasi & waktu penyelesaian Anda telah tercatat di Top Crafterz.', 'success');
+      showToast('Selamat! Partisipasi & waktu penyelesaian Anda telah tercatat di Leaderboard Weekly & Top Crafterz.', 'success');
       if (userStatus.value) userStatus.value.is_participated = true;
+      fetchWeeklyLeaderboard();
     }
   } catch (error) {
     // TANGKAP ERROR DARI BACKEND
@@ -316,6 +378,7 @@ const claimWeeklyReward = async () => {
 
 onMounted(() => {
   fetchWeeklyData();
+  fetchWeeklyLeaderboard();
 });
 </script>
 
