@@ -3,15 +3,14 @@
     <SimpleBackground />
     <TopBar />
 
-    <div class="workspace">
-      <ProblemPanel />
+    <div class="ws-split-layout">
+      <ProblemPanel @submit="handleSubmit" @back="handleBack" />
 
-      <div class="panel-right">
-        <EditorPanel />
+      <section class="ws-editor-column">
+        <EditorPanel @run="handleRun" />
         <ConsolePanel />
-      </div>
+      </section>
     </div>
-
 
     <ResultModal />
     
@@ -53,11 +52,29 @@ onMounted(async () => {
   await store.initChallenge(route.query)
 })
 
+const handleRun = () => {
+  store.runCode(router)
+}
+
+const handleSubmit = () => {
+  store.submitCode(router)
+}
+
+const handleBack = () => {
+  if (store.mode === 'weekly') {
+    router.push('/challenges?tab=mingguan')
+  } else if (store.mode === 'speedrun') {
+    router.push('/challenges?tab=harian')
+  } else {
+    router.push('/challenges')
+  }
+}
+
 onBeforeRouteLeave((to, from) => {
   if (store.mode === 'speedrun' && !store.isSuccess && !isConfirmed) {
     showExitWarning.value = true
     pendingTarget = to
-    return false // Batalkan navigasi sementara
+    return false
   }
   return true
 })
@@ -78,3 +95,49 @@ const cancelLeave = () => {
   pendingTarget = null
 }
 </script>
+
+<style scoped>
+.workspace-view {
+  height: 100vh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #060310;
+  position: relative;
+}
+
+.ws-split-layout {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+  overflow: hidden;
+  position: relative;
+  z-index: 2;
+}
+
+.ws-editor-column {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: #060310;
+  overflow: hidden;
+}
+
+@media (max-width: 960px) {
+  .workspace-view {
+    height: auto;
+    min-height: 100vh;
+    overflow: auto;
+  }
+  .ws-split-layout {
+    flex-direction: column;
+    overflow: visible;
+  }
+  .ws-editor-column {
+    min-height: 520px;
+  }
+}
+</style>
