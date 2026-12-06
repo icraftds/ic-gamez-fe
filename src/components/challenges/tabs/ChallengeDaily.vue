@@ -161,13 +161,14 @@ const isAlreadyPlayedToday = computed(() => {
   if (!currentEvent.value) return false;
   if (!isLoggedIn.value) return false; // Not logged in? Can't have played.
   
-  // Use backend status if available (more secure)
-  if (userStatus.value) {
+  // Gunakan status dari backend sebagai sumber kebenaran utama agar localStorage stale tidak mengunci user
+  if (userStatus.value !== null && userStatus.value !== undefined) {
     if (userStatus.value.is_played_today && userStatus.value.status === 'approved') return true;
     if (userStatus.value.attempts >= 5) return true; // Kehabisan kesempatan
+    return false;
   }
   
-  // Local fallback
+  // Fallback lokal hanya jika backend belum mengembalikan userStatus
   const userId = userProfile.value?.id || 'guest';
   const completedDate = localStorage.getItem(`ic_daily_completed_${userId}_${currentEvent.value.id}`);
   if (completedDate === new Date().toDateString()) {

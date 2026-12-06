@@ -507,19 +507,23 @@ export const useChallengeStore = defineStore('challenge', {
           }
           
           if (this.mode === 'speedrun' && this.eventId) {
-              const durationSec = Math.floor((Date.now() - this.startTime) / 1000)
+              const durationSec = Math.max(1, Math.floor((Date.now() - (this.startTime || Date.now())) / 1000))
               
               try {
                   const { EventService } = await import('../services/eventService')
                   await EventService.submitDaily(this.eventId, true, durationSec, this.codeContent)
               } catch (e) {
-                  console.warn('API submission failed', e)
+                  console.error('Daily speedrun API submission failed', e)
+                  const errMsg = e?.response?.data?.message || 'Gagal menyimpan hasil speedrun ke server. Silakan coba submit ulang.'
+                  this.isSuccess = false
+                  this.openModal('fail', 'Gagal Menyimpan Hasil!', errMsg, 'Coba Lagi', null)
+                  return
               }
               
               localStorage.removeItem(`speedrun_start_${this.eventId}`)
               localStorage.setItem(`ic_daily_completed_${userId}_${this.eventId}`, new Date().toDateString())
               
-              this.openModal('success', 'Speedrun Selesai!', `Anda menyelesaikan tantangan dalam ${durationSec} detik.`, 'Kembali ke Papan Peringkat', () => {
+              this.openModal('success', 'Speedrun Selesai!', `Anda menyelesaikan tantangan dalam ${durationSec} detik (+50 XP).`, 'Kembali ke Papan Peringkat', () => {
                   if (router) router.push('/challenges?tab=harian')
               })
               return;
