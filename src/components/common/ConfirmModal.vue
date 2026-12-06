@@ -7,10 +7,15 @@
             <div class="confirm-icon-wrapper" :class="type">
               <i :class="iconClass"></i>
             </div>
+            <span v-if="badge" class="confirm-badge" :class="type">{{ badge }}</span>
             <h3 class="confirm-modal-title">{{ title }}</h3>
           </div>
           <div class="confirm-modal-body">
             <p>{{ message }}</p>
+            <div v-if="note" class="confirm-note-box">
+              <i class="fa-solid fa-circle-info"></i>
+              <span>{{ note }}</span>
+            </div>
           </div>
           <div class="confirm-modal-footer">
             <button class="confirm-btn-cancel" @click="onCancel">Batal</button>
@@ -39,9 +44,17 @@ const props = defineProps({
     type: String,
     default: 'Ya, Lanjutkan'
   },
+  badge: {
+    type: String,
+    default: ''
+  },
+  note: {
+    type: String,
+    default: ''
+  },
   type: {
     type: String,
-    default: 'warning', // 'warning', 'danger', 'info'
+    default: 'warning', // 'warning', 'danger', 'info', 'speedrun'
   }
 })
 
@@ -50,6 +63,7 @@ const emit = defineEmits(['update:modelValue', 'confirm', 'cancel'])
 const iconClass = computed(() => {
   if (props.type === 'danger') return 'fa-solid fa-triangle-exclamation'
   if (props.type === 'warning') return 'fa-solid fa-circle-exclamation'
+  if (props.type === 'speedrun') return 'fa-solid fa-stopwatch'
   return 'fa-solid fa-circle-info'
 })
 

@@ -89,19 +89,18 @@
       </div>
     </div>
 
-    <!-- Custom Confirmation Modal -->
-    <Teleport to="body">
-      <div v-if="showConfirmModal" class="speedrun-modal-overlay">
-        <div class="speedrun-modal-content card-glass">
-          <h3><i class="fa-solid fa-triangle-exclamation" style="color: #f59e0b;"></i> Konfirmasi Speedrun</h3>
-          <p>Apakah Anda siap? Waktu (timer) akan langsung berjalan setelah Anda menekan tombol mulai.</p>
-          <div class="speedrun-modal-actions">
-            <button class="btn-cancel" @click="cancelStart">Batal</button>
-            <button class="btn-confirm" @click="confirmStart">Mulai Sekarang!</button>
-          </div>
-        </div>
-      </div>
-    </Teleport>
+    <!-- Speedrun Confirmation Modal -->
+    <ConfirmModal
+      v-model="showConfirmModal"
+      type="speedrun"
+      badge="Daily Speedrun"
+      title="Siap Memulai Speedrun?"
+      message="Timer akan langsung berjalan begitu Anda masuk ke ruang kerja tantangan."
+      note="Anda memiliki 5 nyawa percobaan. Menutup atau keluar sebelum selesai akan dianggap gugur."
+      confirmText="Mulai Sekarang!"
+      @confirm="confirmStart"
+      @cancel="cancelStart"
+    />
   </div>
 </template>
 
@@ -112,6 +111,7 @@ import { EventService } from '../../../services/eventService';
 import api from '../../../services/api';
 import { useToast } from '../../../composables/useToast';
 import { useUserAccount } from '../../../composables/useUserAccount';
+import ConfirmModal from '../../common/ConfirmModal.vue';
 
 const router = useRouter();
 const { showToast } = useToast();
