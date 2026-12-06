@@ -175,6 +175,7 @@ export const useChallengeStore = defineStore('challenge', {
                funcName: lesson.function_name || 'solution',
                testCases: lesson.test_cases || []
              }
+             this.language = (lesson.language || 'javascript').toLowerCase()
           } else {
              // Fallback jika tidak ada event aktif
              this.stageData = challenges.find(c => c.id === 1)
@@ -203,6 +204,7 @@ export const useChallengeStore = defineStore('challenge', {
               funcName: lesson.function_name || 'solution',
               testCases: lesson.test_cases || []
             }
+            this.language = (lesson.language || 'javascript').toLowerCase()
           } else {
             this.stageData = challenges.find(c => c.id === stage) || challenges[0]
           }

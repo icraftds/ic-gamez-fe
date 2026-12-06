@@ -199,10 +199,11 @@
       </div>
 
       <div class="editor-body">
-        <Codemirror
+        <CodeEditor
           :model-value="code"
-          :extensions="editorExtensions"
-          @update:model-value="$emit('update:code', $event)"
+          :language="language"
+          :anti-paste="isChallenge"
+          @update:model-value="$emit('update:code', $event); /* keep reactivity */"
         />
       </div>
 
@@ -307,20 +308,12 @@
 <script setup>
 import { ref, computed, watch } from 'vue'
 import { marked } from 'marked'
-import { Codemirror } from 'vue-codemirror'
-import { javascript } from '@codemirror/lang-javascript'
-import { html } from '@codemirror/lang-html'
-import { sql } from '@codemirror/lang-sql'
-import { python } from '@codemirror/lang-python'
-import { php } from '@codemirror/lang-php'
-import { oneDark } from '@codemirror/theme-one-dark'
-import { EditorView } from '@codemirror/view'
-import { basicSetup } from 'codemirror'
 import { useUserAccount } from '../../../composables/useUserAccount'
 import { useToast } from '../../../composables/useToast'
 import api from '../../../services/api'
 import HintButton from '../HintButton.vue'
 import DatabaseSchemaViewer from '../DatabaseSchemaViewer.vue'
+import CodeEditor from '../../common/CodeEditor.vue'
 
 const { showToast } = useToast()
 
@@ -707,71 +700,11 @@ const parsedTaskData = computed(() => {
   }
 })
 
-const customTheme = EditorView.theme({
-  "&": {
-    backgroundColor: "#060310 !important"
-  },
-  ".cm-gutters": {
-    backgroundColor: "#060310 !important",
-    color: "#475569",
-    borderRight: "1px solid rgba(147, 51, 234, 0.15)"
-  },
-  ".cm-activeLineGutter": {
-    backgroundColor: "rgba(147, 51, 234, 0.1) !important",
-    color: "#c084fc"
-  },
-  ".cm-activeLine": {
-    backgroundColor: "rgba(147, 51, 234, 0.05) !important"
-  },
-  "&.cm-focused .cm-cursor": {
-    borderLeftColor: "#c084fc !important"
-  },
-  "&.cm-focused .cm-selectionBackground, ::selection": {
-    backgroundColor: "rgba(124, 58, 237, 0.3) !important"
-  }
-}, { dark: true })
-
 const onInstructionCopy = (event) => {
   if (!props.isChallenge) return
   event.preventDefault()
   showToast('Salin teks soal dinonaktifkan pada Mode Tantangan.', 'warning')
 }
-
-const challengeAntiPasteExtension = EditorView.domEventHandlers({
-  paste(event) {
-    event.preventDefault()
-    showToast('Paste tidak diizinkan pada Mode Tantangan. Ketik kode Anda secara langsung!', 'warning')
-    return true
-  },
-  drop(event) {
-    event.preventDefault()
-    showToast('Drag & drop kode tidak diizinkan pada Mode Tantangan.', 'warning')
-    return true
-  }
-})
-
-const editorExtensions = computed(() => {
-  let langExtension = javascript()
-  if (props.language === 'html') langExtension = html()
-  else if (props.language === 'css') langExtension = html()
-  else if (props.language === 'sql') langExtension = sql()
-  else if (props.language === 'python') langExtension = python()
-  else if (props.language === 'php') langExtension = php()
-
-  const extensions = [
-    basicSetup,
-    langExtension,
-    oneDark,
-    customTheme,
-    EditorView.lineWrapping
-  ]
-
-  if (props.isChallenge) {
-    extensions.push(challengeAntiPasteExtension)
-  }
-
-  return extensions
-})
 </script>
 
 <style scoped src="../../../assets/css/components/workspace/PracticePanel/PracticePanel.css"></style>
