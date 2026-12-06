@@ -25,7 +25,7 @@
       <CodeEditor
         v-model="store.codeContent"
         :language="store.language"
-        :anti-paste="isTimedChallenge"
+        :anti-paste="ENABLE_CHALLENGE_ANTI_PASTE && isTimedChallenge"
       />
     </div>
   </div>
@@ -35,6 +35,9 @@
 import { computed } from 'vue'
 import { useChallengeStore } from '../../stores/challengeStore'
 import CodeEditor from '../common/CodeEditor.vue'
+
+// Sementara dimatikan selama masa testing; ubah ke true saat siap mengaktifkan proteksi paste
+const ENABLE_CHALLENGE_ANTI_PASTE = false
 
 const store = useChallengeStore()
 

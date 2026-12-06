@@ -1,7 +1,7 @@
 <template>
   <div class="practice-panel">
     <!-- Left: Instruction -->
-    <section class="instruction-column" :class="{ 'is-challenge-protected': isChallenge }" @copy="onInstructionCopy">
+    <section class="instruction-column">
       <div class="instruction-content" :class="{ 'has-schema-view': activeInstructionTab === 'schema' && isSqlMode }">
         <header class="instruction-header">
           <div class="header-badges">
@@ -202,7 +202,7 @@
         <CodeEditor
           :model-value="code"
           :language="language"
-          :anti-paste="isChallenge"
+          :anti-paste="false"
           @update:model-value="$emit('update:code', $event); /* keep reactivity */"
         />
       </div>
