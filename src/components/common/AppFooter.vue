@@ -12,9 +12,9 @@
             Platform gamifikasi edukasi coding dan pemrograman. iC GameZ Level up Your Skill !!
           </p>
           <div class="social-links">
-            <a href="https://instagram.com/icraft.ds" target="_blank" rel="noopener noreferrer" title="Instagram"><i class="fa-brands fa-instagram"></i></a>
-            <a href="https://tiktok.com/@icraft.ds" target="_blank" rel="noopener noreferrer" title="TikTok"><i class="fa-brands fa-tiktok"></i></a>
-            <a href="https://threads.net/@icraft.ds" target="_blank" rel="noopener noreferrer" title="Threads"><i class="fa-brands fa-threads"></i></a>
+            <a href="https://instagram.com/icraftds.id" target="_blank" rel="noopener noreferrer" title="Instagram"><i class="fa-brands fa-instagram"></i></a>
+            <a href="https://tiktok.com/@icraftds.id" target="_blank" rel="noopener noreferrer" title="TikTok"><i class="fa-brands fa-tiktok"></i></a>
+            <a href="https://threads.net/@icraftds.id" target="_blank" rel="noopener noreferrer" title="Threads"><i class="fa-brands fa-threads"></i></a>
           </div>
         </div>
 

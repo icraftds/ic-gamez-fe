@@ -74,7 +74,7 @@
 
           <!-- Social Community -->
           <a
-            href="https://instagram.com/icraft.ds"
+            href="https://instagram.com/icraftds.id"
             target="_blank"
             rel="noopener noreferrer"
             class="channel-card"
@@ -84,7 +84,7 @@
             </div>
             <div class="channel-info">
               <span class="channel-badge">Komunitas Coder</span>
-              <h3 class="channel-title">@icraft.ds (Instagram / TikTok)</h3>
+              <h3 class="channel-title">@icraftds.id (Instagram / TikTok)</h3>
               <p class="channel-desc">Ikuti update rilis fitur baru, event kompetisi koding, dan tips karir.</p>
             </div>
             <i class="fa-solid fa-chevron-right channel-action-arrow"></i>

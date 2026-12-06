@@ -25,6 +25,16 @@
           <i :class="store.isRunning ? 'fa-solid fa-circle-notch fa-spin' : 'fa-solid fa-play'"></i>
           <span>{{ store.isRunning ? 'Menjalankan...' : 'Jalankan' }}</span>
         </button>
+
+        <button
+          type="button"
+          class="submit-cloud-btn"
+          :disabled="store.isSubmitting"
+          @click="$emit('submit')"
+        >
+          <i :class="store.isSubmitting ? 'fa-solid fa-circle-notch fa-spin' : 'fa-solid fa-cloud-arrow-up'"></i>
+          <span>{{ store.isSubmitting ? 'Mengirim...' : 'Submit' }}</span>
+        </button>
       </div>
     </div>
 
@@ -43,7 +53,7 @@ import { computed } from 'vue'
 import { useChallengeStore } from '../../stores/challengeStore'
 import CodeEditor from '../common/CodeEditor.vue'
 
-defineEmits(['run'])
+defineEmits(['run', 'submit'])
 
 // Sementara dimatikan selama masa testing; ubah ke true saat siap mengaktifkan proteksi paste
 const ENABLE_CHALLENGE_ANTI_PASTE = false
@@ -144,9 +154,32 @@ const editorFileName = computed(() => {
   transform: translateY(-1px);
 }
 
-.run-btn:disabled {
+.run-btn:disabled,
+.submit-cloud-btn:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+}
+
+.submit-cloud-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 16px;
+  border-radius: 8px;
+  border: none;
+  background: linear-gradient(135deg, #2563eb, #0ea5e9);
+  color: #ffffff;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(14, 165, 233, 0.38);
+  transition: all 0.2s ease;
+}
+
+.submit-cloud-btn:hover:not(:disabled) {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(14, 165, 233, 0.5);
 }
 
 .editor-body {

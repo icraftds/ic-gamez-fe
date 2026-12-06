@@ -120,7 +120,7 @@
         :disabled="store.isSubmitting"
         @click="$emit('submit')"
       >
-        <i :class="store.isSubmitting ? 'fa-solid fa-circle-notch fa-spin' : 'fa-solid fa-check'"></i>
+        <i :class="store.isSubmitting ? 'fa-solid fa-circle-notch fa-spin' : 'fa-solid fa-cloud-arrow-up'"></i>
         <span>{{ store.isSubmitting ? 'Mengirim...' : 'Submit Jawaban' }}</span>
       </button>
     </footer>
@@ -519,11 +519,11 @@ const formattedSampleExpected = computed(() => {
 
 .finish-btn {
   border: none;
-  background: linear-gradient(135deg, #10b981, #059669);
+  background: linear-gradient(135deg, #2563eb, #0ea5e9);
   color: #ffffff;
-  box-shadow: 0 4px 16px rgba(16, 185, 129, 0.35);
+  box-shadow: 0 4px 16px rgba(14, 165, 233, 0.38);
 }
-.finish-btn:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
+.finish-btn:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); box-shadow: 0 6px 20px rgba(14, 165, 233, 0.5); }
 .finish-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
 @media (max-width: 960px) {

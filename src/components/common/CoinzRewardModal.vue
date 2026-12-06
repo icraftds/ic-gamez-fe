@@ -8,13 +8,9 @@
             <span v-for="i in 12" :key="i" class="sparkle" :style="sparkleStyle(i)">✦</span>
           </div>
 
-          <!-- Glow ring behind coin -->
-          <div class="glow-ring"></div>
-
-          <!-- Coin image -->
+          <!-- Coin image (clean SVG only, tanpa shape) -->
           <div class="coin-image-wrap">
             <img src="/images/icoinz.svg" alt="iCoinZ" class="coin-img" />
-            <div class="coin-shine"></div>
           </div>
 
           <!-- Title -->
@@ -28,10 +24,10 @@
             <span class="coinz-unit">iCoinZ</span>
           </div>
 
-          <!-- Plan badge -->
-          <div class="plan-badge" :class="planBadgeClass">
+          <!-- Reward source label (icon + teks saja tanpa shape/pill) -->
+          <div class="reward-source-label" :class="planBadgeClass">
             <i :class="planIcon"></i>
-            {{ plan === 'gift' ? 'Hadiah dari Kotak Pesan' : `Bonus dari Paket ${planName}` }}
+            <span>{{ plan === 'gift' ? 'Hadiah dari Kotak Pesan' : `Bonus dari Paket ${planName}` }}</span>
           </div>
 
           <!-- Description -->

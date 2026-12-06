@@ -7,7 +7,7 @@
       <ProblemPanel @submit="handleSubmit" @back="handleBack" />
 
       <section class="ws-editor-column">
-        <EditorPanel @run="handleRun" />
+        <EditorPanel @run="handleRun" @submit="handleSubmit" />
         <ConsolePanel />
       </section>
     </div>

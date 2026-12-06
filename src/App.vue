@@ -106,13 +106,13 @@ onUnmounted(() => clearInterval(cooldownTimer))
 const route = useRoute()
 const router = useRouter()
 const { showToast } = useToast()
-const isWorkspacePage = computed(() => ['lesson', 'cheatsheet-reader'].includes(route.name))
+const isWorkspacePage = computed(() => ['lesson', 'workspace', 'cheatsheet-reader'].includes(route.name))
 const isAuthPage = computed(() => ['login', 'register', 'developer', 'auto-login'].includes(route.name))
 const isCheckoutPage = computed(() => ['checkout', 'payment-success'].includes(route.name))
 const isSupportPage = computed(() => ['faq', 'guide', 'contact', 'about', 'privacy', 'terms'].includes(route.name))
 const showHomeNavbar = computed(() => {
   const hiddenRoutes = [
-    'lesson', 'login', 'register', 'developer', 'auto-login', 'not-found',
+    'lesson', 'workspace', 'login', 'register', 'developer', 'auto-login', 'not-found',
     'materials', 'profile-edit', 'checkout', 'payment-success', 'cheatsheet-reader',
     'faq', 'guide', 'contact', 'about', 'privacy', 'terms'
   ]
