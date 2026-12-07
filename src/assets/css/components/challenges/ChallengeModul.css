@@ -144,22 +144,35 @@
 
 .challenge-card-header {
   display: flex;
+  align-items: center;
   justify-content: space-between;
+  gap: 10px;
   margin-bottom: 15px;
 }
 
 .badge {
-  padding: 5px 12px;
-  border-radius: 20px;
-  font-size: 0.8rem;
-  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
 }
 .category-badge {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   background: rgba(14, 165, 233, 0.15);
   color: #0ea5e9;
   border: 1px solid rgba(14, 165, 233, 0.3);
 }
 .badge-premium {
+  flex-shrink: 0;
   background: linear-gradient(135deg, #d97706, #f59e0b);
   color: white;
   box-shadow: 0 0 10px rgba(245, 158, 11, 0.4);
