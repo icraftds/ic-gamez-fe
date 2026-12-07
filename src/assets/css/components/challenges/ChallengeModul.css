@@ -106,45 +106,11 @@
 }
 
 /* Challenges Grid UI */
-.challenges-grid-container {
-  position: relative;
-  min-height: 220px;
-}
-
 .challenges-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
   gap: 25px;
   margin-bottom: 30px;
-  transition: opacity 0.28s ease, filter 0.28s ease, transform 0.28s ease;
-}
-
-.challenges-grid.is-fetching {
-  opacity: 0.32;
-  filter: blur(2px);
-  pointer-events: none;
-  transform: scale(0.995);
-}
-
-.challenges-loading-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 40;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(6, 3, 16, 0.38);
-  backdrop-filter: blur(4px);
-  pointer-events: all;
-}
-
-.fade-loader-enter-active,
-.fade-loader-leave-active {
-  transition: opacity 0.22s ease;
-}
-.fade-loader-enter-from,
-.fade-loader-leave-to {
-  opacity: 0;
 }
 
 .challenge-card {

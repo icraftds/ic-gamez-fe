@@ -31,8 +31,8 @@
       </div>
     </div>
 
-    <div class="challenges-grid-container" ref="gridContainerRef">
-      <div class="challenges-grid" :class="{ 'is-fetching': isFetchingPage }">
+    <div class="challenges-grid-container">
+      <div class="challenges-grid">
         <div
           v-for="challenge in challenges"
           :key="challenge.id"
@@ -78,11 +78,14 @@
         </div>
       </div>
 
-      <Transition name="fade-loader">
-        <div v-if="isFetchingPage" class="challenges-loading-overlay" aria-live="polite">
-          <TerminalLoader label="memuat halaman tantangan" />
-        </div>
-      </Transition>
+      <Teleport to="body">
+        <TerminalLoader
+          v-if="isFetchingPage"
+          variant="overlay"
+          size="md"
+          label="halaman tantangan"
+        />
+      </Teleport>
 
       <TerminalLoader v-if="isLoading && !isFetchingPage" label="tantangan modul" />
       <div v-else-if="!isFetchingPage && challenges.length === 0" class="empty-state">
@@ -136,7 +139,6 @@ const totalPages = ref(initialChalCache?.totalPages || 1);
 const challenges = ref(initialChalCache?.items || []);
 const isLoading = ref(false);
 const isFetchingPage = ref(false);
-const gridContainerRef = ref(null);
 let activeFetchId = 0;
 
 const isDropdownOpen = ref(false);
@@ -274,9 +276,8 @@ const fetchChallenges = async ({ showOverlay = false } = {}) => {
 const goToPage = (targetPage) => {
   if (targetPage < 1 || targetPage > totalPages.value || targetPage === currentPage.value) return;
   currentPage.value = targetPage;
-  if (gridContainerRef.value) {
-    const top = gridContainerRef.value.getBoundingClientRect().top + window.scrollY - 96;
-    window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+  if (typeof window !== 'undefined') {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 };
 
