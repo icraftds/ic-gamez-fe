@@ -182,14 +182,14 @@ const getTabIcon = (id) => {
 
         <!-- 3. Bottom Capsule: Help & Logout (matches Image 2 bottom capsule) -->
         <div class="sidebar-capsule capsule-bottom">
-          <!-- Help / Question mark circle -->
+          <!-- Help / Question mark circle -> FAQ -->
           <button
             class="sidebar-pill-btn"
-            @click="showWipModal = true"
-            aria-label="Bantuan & Dukungan"
+            @click="router.push('/faq')"
+            aria-label="FAQ & Bantuan"
           >
             <i class="fa-regular fa-circle-question"></i>
-            <span class="sidebar-tooltip">Bantuan & Dukungan</span>
+            <span class="sidebar-tooltip">FAQ &amp; Bantuan</span>
           </button>
 
           <!-- Logout door icon -->
@@ -221,11 +221,11 @@ const getTabIcon = (id) => {
             <button
               type="button"
               class="mobile-util-btn"
-              @click="showWipModal = true"
-              aria-label="Bantuan & Dukungan"
+              @click="router.push('/faq')"
+              aria-label="FAQ & Bantuan"
             >
               <i class="fa-regular fa-circle-question"></i>
-              <span>Bantuan</span>
+              <span>FAQ</span>
             </button>
           </div>
           <button
