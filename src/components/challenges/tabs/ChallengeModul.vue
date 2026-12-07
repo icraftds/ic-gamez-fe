@@ -31,8 +31,8 @@
       </div>
     </div>
 
-    <div class="challenges-grid-container">
-      <div class="challenges-grid">
+    <div class="challenges-grid-container" ref="gridContainerRef">
+      <div class="challenges-grid" :class="{ 'is-fetching': isFetchingPage }">
         <div
           v-for="challenge in challenges"
           :key="challenge.id"
@@ -77,19 +77,26 @@
           </div>
         </div>
       </div>
-      <TerminalLoader v-if="isLoading" label="tantangan modul" />
-      <div v-else-if="challenges.length === 0" class="empty-state">
+
+      <Transition name="fade-loader">
+        <div v-if="isFetchingPage" class="challenges-loading-overlay" aria-live="polite">
+          <TerminalLoader label="memuat halaman tantangan" />
+        </div>
+      </Transition>
+
+      <TerminalLoader v-if="isLoading && !isFetchingPage" label="tantangan modul" />
+      <div v-else-if="!isFetchingPage && challenges.length === 0" class="empty-state">
         Tidak ada tantangan dalam kategori ini.
       </div>
       
       <!-- Pagination Controls -->
       <div class="pagination" v-if="totalPages > 1">
-        <button class="page-btn" @click="currentPage--" :disabled="currentPage === 1">
-          <i class="fa-solid fa-chevron-left"></i> Sebelumnya
+        <button class="page-btn" @click="goToPage(currentPage - 1)" :disabled="currentPage === 1 || isLoading || isFetchingPage">
+          <i :class="isFetchingPage ? 'fa-solid fa-circle-notch fa-spin' : 'fa-solid fa-chevron-left'"></i> Sebelumnya
         </button>
         <span class="page-info">Halaman {{ currentPage }} dari {{ totalPages }}</span>
-        <button class="page-btn" @click="currentPage++" :disabled="currentPage === totalPages">
-          Selanjutnya <i class="fa-solid fa-chevron-right"></i>
+        <button class="page-btn" @click="goToPage(currentPage + 1)" :disabled="currentPage === totalPages || isLoading || isFetchingPage">
+          Selanjutnya <i :class="isFetchingPage ? 'fa-solid fa-circle-notch fa-spin' : 'fa-solid fa-chevron-right'"></i>
         </button>
       </div>
     </div>
@@ -128,6 +135,9 @@ const currentPage = ref(1);
 const totalPages = ref(initialChalCache?.totalPages || 1);
 const challenges = ref(initialChalCache?.items || []);
 const isLoading = ref(false);
+const isFetchingPage = ref(false);
+const gridContainerRef = ref(null);
+let activeFetchId = 0;
 
 const isDropdownOpen = ref(false);
 const dropdownRef = ref(null);
@@ -173,10 +183,13 @@ const uniqueCategories = computed(() => {
   return Array.from(catSet);
 });
 
-const fetchChallenges = async () => {
+const fetchChallenges = async ({ showOverlay = false } = {}) => {
+  const fetchId = ++activeFetchId;
   try {
     if (challenges.value.length === 0) {
       isLoading.value = true;
+    } else if (showOverlay) {
+      isFetchingPage.value = true;
     }
     
     // Muat daftar path ringkas secara paralel dengan /challenges (jangan menahan request /challenges!)
@@ -237,6 +250,7 @@ const fetchChallenges = async () => {
     });
 
     // Hilangkan kartu soal yang sudah selesai dari layar
+    if (fetchId !== activeFetchId) return;
     challenges.value = list.filter(item => !item.isCompleted);
     if (currentPage.value === 1 && !selectedCategory.value) {
       try {
@@ -250,7 +264,19 @@ const fetchChallenges = async () => {
   } catch (error) {
     console.error('Failed to fetch challenges:', error);
   } finally {
-    isLoading.value = false;
+    if (fetchId === activeFetchId) {
+      isLoading.value = false;
+      isFetchingPage.value = false;
+    }
+  }
+};
+
+const goToPage = (targetPage) => {
+  if (targetPage < 1 || targetPage > totalPages.value || targetPage === currentPage.value) return;
+  currentPage.value = targetPage;
+  if (gridContainerRef.value) {
+    const top = gridContainerRef.value.getBoundingClientRect().top + window.scrollY - 96;
+    window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
   }
 };
 
@@ -264,12 +290,12 @@ onUnmounted(() => {
 });
 
 watch(currentPage, () => {
-  fetchChallenges();
+  fetchChallenges({ showOverlay: true });
 });
 
 watch(selectedCategory, () => {
   currentPage.value = 1;
-  fetchChallenges();
+  fetchChallenges({ showOverlay: true });
 });
 
 const getExpectedXp = (difficulty) => {
