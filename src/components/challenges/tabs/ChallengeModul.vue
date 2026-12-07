@@ -32,7 +32,9 @@
     </div>
 
     <div class="challenges-grid-container">
-      <div class="challenges-grid">
+      <TerminalLoader v-if="isLoading || isFetchingPage" label="tantangan modul" />
+
+      <div v-else-if="challenges.length > 0" class="challenges-grid">
         <div
           v-for="challenge in challenges"
           :key="challenge.id"
@@ -78,17 +80,7 @@
         </div>
       </div>
 
-      <Teleport to="body">
-        <TerminalLoader
-          v-if="isFetchingPage"
-          variant="overlay"
-          size="md"
-          label="halaman tantangan"
-        />
-      </Teleport>
-
-      <TerminalLoader v-if="isLoading && !isFetchingPage" label="tantangan modul" />
-      <div v-else-if="!isFetchingPage && challenges.length === 0" class="empty-state">
+      <div v-else class="empty-state">
         Tidak ada tantangan dalam kategori ini.
       </div>
       
