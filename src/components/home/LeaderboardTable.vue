@@ -13,9 +13,9 @@
       <!-- Cyberpunk Header -->
       <div class="lb-header-section" style="margin-bottom: 50px">
         <div class="cyber-glitch-bg"></div>
-        <h2 class="title-main" data-text="Top CoderZ">
+        <component :is="isFullView ? 'h1' : 'h2'" class="title-main" data-text="Top CoderZ">
           Top <span class="gradient-text">CoderZ</span>
-        </h2>
+        </component>
         <p class="subtitle">
           Arena Kompetisi iC GameZ - Buktikan Siapa Yang Paling Kuat!
         </p>
