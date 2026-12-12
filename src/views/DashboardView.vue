@@ -137,10 +137,8 @@ const getTabIcon = (id) => {
   <div class="dashboard-view">
     <SimpleBackground />
     <div class="dash-layout">
-      <!-- Floating Modular Sidebar (Matching Image 2) -->
+      <!-- Floating Modular Sidebar -->
       <aside class="dash-floating-sidebar">
-        <!-- 1. Top Capsule Spacer: preserves vertical centering of capsule-nav while theme toggle is disabled -->
-        <div class="capsule-theme-spacer" aria-hidden="true"></div>
         <!--
         <div class="sidebar-capsule capsule-theme">
           <button
@@ -315,8 +313,9 @@ const getTabIcon = (id) => {
   bottom: 28px;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: center;
   align-items: center;
+  gap: clamp(32px, 10vh, 96px);
   z-index: 50;
   width: 52px;
   pointer-events: none;
@@ -349,13 +348,6 @@ body:not(.light-mode) .sidebar-capsule {
   gap: 4px;
 }
 
-.capsule-theme-spacer {
-  width: 52px;
-  height: 36px;
-  flex-shrink: 0;
-  pointer-events: none;
-}
-
 /* 2. Nav Icons Capsule */
 .capsule-nav {
   padding: 12px 6px;
@@ -364,7 +356,6 @@ body:not(.light-mode) .sidebar-capsule {
 
 /* 3. Bottom Capsule */
 .capsule-bottom {
-  margin-top: auto;
   padding: 8px 6px;
   gap: 8px;
 }
@@ -516,13 +507,17 @@ body:not(.light-mode) .sidebar-tooltip::before {
   .dash-floating-sidebar {
     position: fixed;
     top: auto;
-    left: 12px;
-    right: 12px;
+    left: 0;
+    right: 0;
     bottom: 12px;
-    width: auto;
+    width: 100%;
     height: auto;
+    padding: 0 12px;
+    box-sizing: border-box;
     flex-direction: row;
     justify-content: center;
+    align-items: center;
+    gap: 0;
     z-index: 99;
   }
 
