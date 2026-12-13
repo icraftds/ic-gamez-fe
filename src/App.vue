@@ -77,11 +77,15 @@
     <!-- Expired Subscription Renewal Prompt -->
     <SubscriptionExpiredModal />
 
+    <!-- Vercel Analytics -->
+    <Analytics />
+
   </div>
 </template>
 
 <script setup>
 import { computed, defineAsyncComponent, onMounted, onUnmounted, ref, watch } from 'vue'
+import { Analytics } from '@vercel/analytics/vue'
 import { rateLimitUntil } from './services/api'
 import { useRoute, useRouter } from 'vue-router'
 import HomeNavbar from './components/home/HomeNavbar.vue'
