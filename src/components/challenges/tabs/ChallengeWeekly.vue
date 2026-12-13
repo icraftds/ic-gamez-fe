@@ -205,6 +205,7 @@
     </div>
     
     <PremiumModal v-model="showPremiumModal" />
+    <IgFollowGateModal v-model="showIgGateModal" @verified="onIgGateVerified" />
   </div>
 </template>
 
@@ -214,18 +215,22 @@ import { useRouter } from 'vue-router';
 import { EventService } from '../../../services/eventService';
 import { useToast } from '../../../composables/useToast';
 import { useUserAccount } from '../../../composables/useUserAccount';
+import { needsIgFollowGate } from '../../../composables/useIgFollowGate';
 import PremiumModal from '../../common/PremiumModal.vue';
+import IgFollowGateModal from '../IgFollowGateModal.vue';
 import { useEventCountdown } from '../../../composables/useEventCountdown';
 
 const router = useRouter();
 const { showToast } = useToast();
-const { isPremiumUser } = useUserAccount();
+const { isPremiumUser, userProfile } = useUserAccount();
 
 const currentEvent = ref(null);
 const challenges = ref([]);
 const weeklyLeaderboard = ref([]);
 const isSubmitting = ref(false);
 const showPremiumModal = ref(false);
+const showIgGateModal = ref(false);
+const pendingTask = ref(null);
 const userStatus = ref(null);
 const isLoading = ref(true);
 
@@ -322,16 +327,33 @@ const openTask = (task) => {
   }
   
   if (task.status === 'active') {
-    showToast('Membuka materi soal...', 'info');
-    router.push({
-      path: '/workspace',
-      query: {
-        mode: 'weekly',
-        eventId: currentEvent.value.id,
-        taskId: task.id,
-        stage: task.id // Pass task id as stage for workspace mockup
-      }
-    });
+    if (needsIgFollowGate(userProfile.value)) {
+      pendingTask.value = task;
+      showIgGateModal.value = true;
+      return;
+    }
+    navigateToTask(task);
+  }
+};
+
+const navigateToTask = (task) => {
+  showToast('Membuka materi soal...', 'info');
+  router.push({
+    path: '/workspace',
+    query: {
+      mode: 'weekly',
+      eventId: currentEvent.value.id,
+      taskId: task.id,
+      stage: task.id // Pass task id as stage for workspace mockup
+    }
+  });
+};
+
+const onIgGateVerified = () => {
+  const task = pendingTask.value;
+  pendingTask.value = null;
+  if (task && task.status === 'active') {
+    navigateToTask(task);
   }
 };
 

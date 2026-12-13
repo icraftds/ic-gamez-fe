@@ -101,6 +101,11 @@
       @confirm="confirmStart"
       @cancel="cancelStart"
     />
+
+    <IgFollowGateModal
+      v-model="showIgGateModal"
+      @verified="onIgGateVerified"
+    />
   </div>
 </template>
 
@@ -111,7 +116,9 @@ import { EventService } from '../../../services/eventService';
 import api from '../../../services/api';
 import { useToast } from '../../../composables/useToast';
 import { useUserAccount } from '../../../composables/useUserAccount';
+import { needsIgFollowGate } from '../../../composables/useIgFollowGate';
 import ConfirmModal from '../../common/ConfirmModal.vue';
+import IgFollowGateModal from '../IgFollowGateModal.vue';
 
 const router = useRouter();
 const { showToast } = useToast();
@@ -238,6 +245,7 @@ const formatTime = (seconds) => {
 const emit = defineEmits(['require-auth']);
 
 const showConfirmModal = ref(false);
+const showIgGateModal = ref(false);
 
 const startChallenge = () => {
   if (!isLoggedIn.value) {
@@ -249,6 +257,14 @@ const startChallenge = () => {
       showToast('Anda sudah berpartisipasi hari ini. Coba lagi besok!', 'error');
       return;
   }
+  if (needsIgFollowGate(userProfile.value)) {
+      showIgGateModal.value = true;
+      return;
+  }
+  showConfirmModal.value = true;
+};
+
+const onIgGateVerified = () => {
   showConfirmModal.value = true;
 };
 
