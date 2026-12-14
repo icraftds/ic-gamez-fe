@@ -24,6 +24,12 @@
       @confirm="forceLeave"
       @cancel="cancelLeave"
     />
+
+    <IgFollowGateModal
+      v-model="showIgGateModal"
+      @verified="onWorkspaceIgVerified"
+      @cancel="onWorkspaceIgCancel"
+    />
   </div>
 </template>
 
@@ -39,18 +45,37 @@ import ProblemPanel from '../components/workspace/ProblemPanel.vue'
 import EditorPanel from '../components/workspace/EditorPanel.vue'
 import ConsolePanel from '../components/workspace/ConsolePanel.vue'
 import ConfirmModal from '../components/common/ConfirmModal.vue'
+import IgFollowGateModal from '../components/challenges/IgFollowGateModal.vue'
+import { useUserAccount } from '../composables/useUserAccount'
+import { needsIgFollowGate } from '../composables/useIgFollowGate'
 
 const route = useRoute()
 const router = useRouter()
 const store = useChallengeStore()
+const { userProfile } = useUserAccount()
 
 const showExitWarning = ref(false)
+const showIgGateModal = ref(false)
 let pendingTarget = null
 let isConfirmed = false
 
 onMounted(async () => {
+  const mode = route.query.mode
+  if ((mode === 'speedrun' || mode === 'weekly') && needsIgFollowGate(userProfile.value)) {
+    showIgGateModal.value = true
+    return
+  }
   await store.initChallenge(route.query)
 })
+
+const onWorkspaceIgVerified = async () => {
+  await store.initChallenge(route.query)
+}
+
+const onWorkspaceIgCancel = () => {
+  isConfirmed = true
+  handleBack()
+}
 
 const handleRun = () => {
   store.runCode(router)

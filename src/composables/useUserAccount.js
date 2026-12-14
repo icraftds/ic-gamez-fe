@@ -195,12 +195,15 @@ const userProfile = ref({
   longest_streak: 0,
   is_admin: false,
   friends_count: 0,
-  joinDate: ''
+  joinDate: '',
+  ig_username: '',
+  ig_verification_status: 'unverified',
+  ig_rejection_reason: ''
 })
 
 export function clearUserAccount() {
   isLoggedIn.value = false
-  userProfile.value = { id: null, name: '', username: '', tag_id: '', last_username_change_at: null, email: '', phone: '', avatar: '', level: 1, xp: 0, monthlyXp: 0, totalXp: 0, nextLevelXp: 100, streak: 0, longest_streak: 0, is_admin: false, showcase_medals: null, joinDate: '' }
+  userProfile.value = { id: null, name: '', username: '', tag_id: '', last_username_change_at: null, email: '', phone: '', avatar: '', level: 1, xp: 0, monthlyXp: 0, totalXp: 0, nextLevelXp: 100, streak: 0, longest_streak: 0, is_admin: false, showcase_medals: null, joinDate: '', ig_username: '', ig_verification_status: 'unverified', ig_rejection_reason: '' }
   coinz.value = null; walletStatus.value = 'unavailable'; walletInitializationPending.value = false
   currentPlan.value = 'free'; isPremiumUser.value = false; subscriptionInfo.value = null; credits.value = 10; initializedToken = null
   proQuota.value = { total_quota: 0, used_quota: 0, remaining_quota: 0, selected_path_ids: [] }
@@ -238,7 +241,10 @@ export function applyUserData(data) {
     is_admin: data.is_admin || false,
     showcase_medals: data.showcase_medals || null,
     friends_count: data.friends_count || 0,
-    joinDate: data.created_at ? new Date(data.created_at).toLocaleDateString() : ''
+    joinDate: data.created_at ? new Date(data.created_at).toLocaleDateString() : '',
+    ig_username: data.ig_username || '',
+    ig_verification_status: data.ig_verification_status || 'unverified',
+    ig_rejection_reason: data.ig_rejection_reason || ''
   }
   credits.value = data.credits
   isPremiumUser.value = data.is_premium
