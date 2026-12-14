@@ -5,6 +5,7 @@
       <p>
         Peringkat akumulasi seluruh tantangan berdasarkan konsistensi jumlah tantangan lolos dan total waktu tercepat.
         Hadiah Bulanan: <strong>#1 50.000 iCoinZ</strong> &middot; <strong>#2 35.000 iCoinZ</strong> &middot; <strong>#3 20.000 iCoinZ</strong>.
+        <span class="tc-weight-note">Bobot Poin: <strong>1x Weekly = 3x Daily</strong> (300 pts vs 100 pts).</span>
         <router-link to="/faq" class="tc-faq-link">Lihat aturan hadiah di FAQ &rarr;</router-link>
       </p>
 
@@ -60,7 +61,7 @@
           <div class="tc-podium-stats">
             <span class="tc-stat-main">{{ item.total_completed }} Tantangan Lolos</span>
             <span class="tc-stat-sub">
-              Daily {{ item.daily_completed }} &middot; Weekly {{ item.weekly_completed }}
+              Daily {{ item.daily_completed }} &middot; Weekly {{ item.weekly_completed }} &middot; <strong>{{ formatNumber(item.crafterz_points) }} pts</strong>
             </span>
             <span class="tc-stat-time">
               <i class="fa-regular fa-clock"></i> {{ formatDuration(item.total_duration_sec) }}
@@ -80,6 +81,7 @@
                 <th>Daily</th>
                 <th>Weekly</th>
                 <th>Total Lolos</th>
+                <th>Poin (1W=3D)</th>
                 <th>Total Waktu</th>
               </tr>
             </thead>
@@ -104,6 +106,7 @@
                 <td>{{ item.daily_completed }}</td>
                 <td>{{ item.weekly_completed }}</td>
                 <td><strong>{{ item.total_completed }}</strong></td>
+                <td><span class="tc-points-pill">{{ formatNumber(item.crafterz_points) }} pts</span></td>
                 <td class="tc-col-time">{{ formatDuration(item.total_duration_sec) }}</td>
               </tr>
             </tbody>
